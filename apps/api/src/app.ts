@@ -19,10 +19,10 @@ import { invitationRouters } from './use-case/invite/invitation.routes.js';
 import { seedAdminPlugin } from './modules/users/seedAdmin.plugin.js';
 import { seedTestUsersPlugin } from './modules/users/seedTestUsers.plugin.js';
 import { chatPlugin } from './modules/chats/chat.plugin.js';
-import { chatsRoutes } from './use-case/chats/chats.routes.js';
+import { chatsRoutes } from './use-case/chats/http/chats.routes.js';
 import { messagePlugin } from './modules/messages/messages.plugin.js';
 import stompPlugin from './plugins/stompPlugin.js';
-import { stompChatRouter } from './use-case/chats/stomp-chats.router.js';
+import { stompChatRouter } from './use-case/chats/stomp/stomp-chats.router.js';
 
 export interface AppOptions {
   logger?: boolean | object;

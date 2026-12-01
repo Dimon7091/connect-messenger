@@ -1,6 +1,6 @@
 import type { ChatResponse } from '@messenger/shared-schema';
-import type { ChatService } from '../../modules/chats/chat.service.js';
-import { report } from 'node:process';
+import type { ChatService } from '../../../modules/chats/chat.service.js';
+import { NotFoundError } from '../../../lib/errors.js';
 
 export function createGetUserChatsUseCase(deps: { chatService: ChatService }) {
   return {
@@ -10,13 +10,15 @@ export function createGetUserChatsUseCase(deps: { chatService: ChatService }) {
       const response = [];
 
       for (const chat of chats) {
+        const participant = chat.participants.find(p => p.userId === userId);
+        if (!participant) throw new NotFoundError('Participant', userId);
         const participantsIds = chat.participants.map(p => p.userId);
 
         response.push({
           id: chat.id.toString(),
           type: chat.type,
           participants: participantsIds,
-          unreadCount: 0,
+          unreadCount: participant.unreadCount,
           createdAt: chat.createdAt.toISOString(),
           updatedAt: chat.updatedAt.toISOString(),
           createdBy: chat.createdBy,

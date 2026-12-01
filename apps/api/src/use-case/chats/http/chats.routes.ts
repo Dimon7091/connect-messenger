@@ -7,10 +7,10 @@ import {
 } from '@messenger/shared-schema';
 import type { FastifyPluginAsync } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
-import { createGetOrCreateUseCase } from './create-or-get-chat.use-case.js';
 import z from 'zod';
 import { createGetUserChatsUseCase } from './get-user-chats.use-case.js';
 import { createGetChatHistoryUseCase } from './get-chat-history.use-case.js';
+import { createGetOrCreateUseCase } from './create-or-get-chat.use-case.js';
 
 export const chatsRoutes: FastifyPluginAsync = async app => {
   // Инициализируем нужные Use Cases, передавая зависимости из Fastify

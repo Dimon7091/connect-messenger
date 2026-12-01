@@ -8,11 +8,8 @@ export function createAllChatMessagesReadUseCase(deps: {
 }) {
   return {
     async execute(chatId: bigint, receiverId: string): Promise<string | undefined> {
-      const result = await deps.messageService.markAllChatMessagesAsRead(chatId, receiverId);
-
-      if (!result) {
-        return;
-      }
+      await deps.chatService.ensureParticipant(chatId, receiverId);
+      await deps.messageService.markAllChatMessagesAsRead(chatId, receiverId);
 
       await deps.chatService.resetUnreadForParticipant(chatId, receiverId);
       const participants = await deps.chatService.findChatParticipants(chatId);

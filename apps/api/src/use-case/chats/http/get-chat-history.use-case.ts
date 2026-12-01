@@ -3,8 +3,8 @@ import type {
   ChatResponse,
   MessageResponse,
 } from '@messenger/shared-schema';
-import type { ChatService } from '../../modules/chats/chat.service.js';
-import type { MessageService } from '../../modules/messages/message.service.js';
+import type { ChatService } from '../../../modules/chats/chat.service.js';
+import type { MessageService } from '../../../modules/messages/message.service.js';
 
 export function createGetChatHistoryUseCase(deps: { messageService: MessageService }) {
   return {

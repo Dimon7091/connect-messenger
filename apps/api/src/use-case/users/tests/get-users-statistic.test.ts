@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { closeTestApp, createTestApp } from '../../../test/setup.js';
+import { closeTestApp, createTestApp } from '../../../types/setup.js';
 import { createUserInDb, getUserWithDb } from '../../../test/factories.js';
 import { resetDb } from '../../../test/helpers.js';
 
@@ -55,7 +55,7 @@ describe('SoftDeleteUseCase', () => {
 
   // MARK: - Негативные сценарии
   describe('Negative group', () => {
-     it('returns 403 when user is not admin', async () => {
+    it('returns 403 when user is not admin', async () => {
       const user = await createUserInDb(
         testApp.db,
         testApp.hashService,

@@ -1,5 +1,5 @@
 import type { ChatResponse } from '@messenger/shared-schema';
-import type { ChatService } from '../../modules/chats/chat.service.js';
+import type { ChatService } from '../../../modules/chats/chat.service.js';
 
 export function createGetOrCreateUseCase(deps: { chatService: ChatService }) {
   return {

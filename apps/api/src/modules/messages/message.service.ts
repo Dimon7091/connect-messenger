@@ -1,26 +1,30 @@
-import type { Message, MessageStatus } from '@messenger/database';
+import type { Message } from '@messenger/database';
 import type { MessageRepository, FindMessagesParams } from './message.repository.js';
-import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from '../../lib/errors.js';
+import { BadRequestError, ConflictError, NotFoundError } from '../../lib/errors.js';
 import type { SendMessageDto, SendMessageRequest } from '@messenger/shared-schema';
 
+type DbOrTx = Parameters<MessageRepository['withExecutor']>[0];
+
 export interface MessageService {
+  withExecutor(executor: DbOrTx): MessageService;
+  // Методы
   createMessage(input: SendMessageDto): Promise<Message>;
   getMessageById(messageId: bigint): Promise<Message>;
   getChatHistory(params: FindMessagesParams): Promise<Message[]>;
   getLastVisibleMessage(chatId: bigint, userId: string): Promise<Message | undefined>;
-  // editMessage(messageId: bigint, userId: string, newText: string): Promise<Message>;
-  updateMessageStatus(
-    messageId: bigint,
-    userId: string,
-    status: MessageStatus
-  ): Promise<Message | undefined>;
-  markAllChatMessagesAsRead(chatId: bigint, userId: string): Promise<boolean>;
+  markAsDelivered(id: bigint, receiverId: string): Promise<Message | undefined>;
+  markAsRead(id: bigint, receiverId: string): Promise<Message | undefined>;
+  markAllChatMessagesAsRead(chatId: bigint, userId: string): Promise<void>;
   deleteMessageForSelf(messageId: bigint, userId: string): Promise<void>;
   deleteMessageForAll(messageId: bigint, userId: string): Promise<Message>;
 }
 
 export const createMessageService = (messageRepo: MessageRepository): MessageService => {
   return {
+    withExecutor(executor) {
+      return createMessageService(messageRepo.withExecutor(executor));
+    },
+
     // MARK: createMessage
     async createMessage(input): Promise<Message> {
       const trimmedText = input.text?.trim() ?? null;
@@ -104,24 +108,18 @@ export const createMessageService = (messageRepo: MessageRepository): MessageSer
     //   return updated;
     // },
 
-    // MARK: updateMessageStatus
-    async updateMessageStatus(
-      messageId: bigint,
-      userId: string,
-      status: MessageStatus
-    ): Promise<Message | undefined> {
-      if (status === 'DELIVERED') {
-        return messageRepo.markAsDelivered(messageId, userId);
-      }
+    // MARK: markAsDelivered
+    async markAsDelivered(id, receiverId) {
+      return messageRepo.markAsDelivered(id, receiverId);
+    },
 
-      if (status === 'READ') {
-        return messageRepo.markAsRead(messageId, userId);
-      }
-      return;
+    // MARK: markAsRead
+    async markAsRead(id, receiverId) {
+      return messageRepo.markAsRead(id, receiverId);
     },
 
     // MARK: markMessagesAsRead
-    async markAllChatMessagesAsRead(chatId: bigint, userId: string): Promise<boolean> {
+    async markAllChatMessagesAsRead(chatId: bigint, userId: string): Promise<void> {
       return messageRepo.markAllChatMessagesAsRead(chatId, userId);
     },
 

@@ -468,7 +468,6 @@ export const useWebSocketStore = defineStore('websocket', () => {
     if (!isConnected.value) {
       console.warn('WebSocket not connected, message will be queued');
     }
-    console.log('✅ Сообщение:', chatId);
 
     pendingMessages.value.set(message.id, {
       message,

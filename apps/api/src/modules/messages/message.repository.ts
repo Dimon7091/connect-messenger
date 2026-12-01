@@ -27,6 +27,10 @@ export interface FindMessagesParams {
 }
 
 export interface MessageRepository {
+  // MARK: withExecutor
+  // Возвращает новый репозиторий, чьи запросы пойдут через переданный executor (tx).
+  withExecutor(executor: DbOrTx): MessageRepository;
+
   findById(id: bigint): Promise<Message | undefined>;
   findChatHistory(params: FindMessagesParams): Promise<Message[]>;
   findLastVisibleMessage(chatId: bigint, userId: string): Promise<Message | undefined>;
@@ -41,12 +45,19 @@ export interface MessageRepository {
   // --- Generic (оставлен для обратной совместимости) ---
   updateStatus(id: bigint, userId: string, status: MessageStatus): Promise<Message | undefined>;
 
-  markAllChatMessagesAsRead(chatId: bigint, userId: string): Promise<boolean>;
+  markAllChatMessagesAsRead(chatId: bigint, userId: string): Promise<void>;
   softDeleteForUser(id: bigint, userId: string): Promise<boolean>;
   deleteById(id: bigint): Promise<boolean>;
 }
 
 export const createMessageRepository = (getDb: () => DbOrTx): MessageRepository => ({
+  // MARK: withExecutor
+  // Возвращает новый репозиторий, чьи запросы пойдут через переданный executor (tx).
+  // Не мутирует исходный — это важно, чтобы можно было держать "глобальный" репозиторий
+  // и параллельно создавать tx-scoped версии.
+  withExecutor(executor: DbOrTx): MessageRepository {
+    return createMessageRepository(() => executor);
+  },
   // MARK: findById
   async findById(id: bigint): Promise<Message | undefined> {
     const [message] = await getDb()
@@ -195,6 +206,7 @@ export const createMessageRepository = (getDb: () => DbOrTx): MessageRepository 
         and(
           eq(messagesTable.id, id),
           eq(messagesTable.receiverId, receiverId),
+          inArray(messagesTable.status, ['SENT', 'DELIVERED']),
           sql`NOT (COALESCE(${messagesTable.readBy}, '[]'::jsonb) @> ${userJsonArray}::jsonb)`
         )
       )
@@ -233,7 +245,7 @@ export const createMessageRepository = (getDb: () => DbOrTx): MessageRepository 
   },
 
   // MARK: markAllChatMessagesAsRead
-  async markAllChatMessagesAsRead(chatId: bigint, userId: string): Promise<boolean> {
+  async markAllChatMessagesAsRead(chatId: bigint, userId: string): Promise<void> {
     const userJsonArray = JSON.stringify([userId]);
 
     const updated = await getDb()
@@ -249,10 +261,7 @@ export const createMessageRepository = (getDb: () => DbOrTx): MessageRepository 
           sql`${messagesTable.senderId} != ${userId}`,
           sql`NOT (COALESCE(${messagesTable.readBy}, '[]'::jsonb) @> ${userJsonArray}::jsonb)`
         )
-      )
-      .returning({ id: messagesTable.id });
-
-    return updated.length > 0;
+      );
   },
 
   // MARK: softDeleteForUser

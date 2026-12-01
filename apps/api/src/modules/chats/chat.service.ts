@@ -1,14 +1,19 @@
-import type { Chat, ChatParticipant, ChatWithParticipants } from '@messenger/database';
+import type { ChatParticipant, ChatWithParticipants } from '@messenger/database';
 import type { ChatRepository } from './chat.repository.js';
 import { ConflictError, ForbiddenError, NotFoundError } from '../../lib/errors.js';
 
+type DbOrTx = Parameters<ChatRepository['withExecutor']>[0];
+
 export interface ChatService {
+  withExecutor(executor: DbOrTx): ChatService;
+  // Методы
   getOrCreateDirectChat(currentUserId: string, targetUserId: string): Promise<ChatWithParticipants>;
   getChatById(chatId: bigint, userId: string): Promise<ChatWithParticipants>;
   getUserChats(userId: string): Promise<ChatWithParticipants[]>;
   ensureParticipant(chatId: bigint, userId: string): Promise<void>;
+  ensureBothParticipants(chatId: bigint, firstUserId: string, secondUserId: string): Promise<void>;
   findChatParticipants(chatId: bigint): Promise<ChatParticipant[]>;
-  onNewMessage(chatId: bigint, senderId: string, text: string): Promise<ChatWithParticipants>;
+  onNewDirectMessage(chatId: bigint, senderId: string, text: string): Promise<ChatWithParticipants>;
   markChatAsRead(
     chatId: bigint,
     userId: string,
@@ -17,7 +22,7 @@ export interface ChatService {
   incrementUnreadForParticipant(chatId: bigint, userId: string): Promise<void>;
   decrementUnreadForParticipant(chatId: bigint, userId: string): Promise<void>;
   resetUnreadForParticipant(chatId: bigint, userId: string): Promise<void>;
-  
+
   updateChatSettings(
     chatId: bigint,
     userId: string,
@@ -36,6 +41,11 @@ function buildDirectKey(userA: string, userB: string): string {
 
 export const createChatService = (chatRepo: ChatRepository): ChatService => {
   return {
+    // MARK: withExecutor
+    withExecutor(executor: DbOrTx): ChatService {
+      return createChatService(chatRepo.withExecutor(executor));
+    },
+
     // MARK: getOrCreateDirectChat
     async getOrCreateDirectChat(currentUserId: string, targetUserId: string) {
       if (currentUserId === targetUserId) {
@@ -102,7 +112,19 @@ export const createChatService = (chatRepo: ChatRepository): ChatService => {
     async ensureParticipant(chatId: bigint, userId: string): Promise<void> {
       const isMember = await chatRepo.exists(chatId, userId);
       if (!isMember) {
-        throw new ForbiddenError('You are not a participant of this chat');
+        throw new ForbiddenError('Forbidden');
+      }
+    },
+
+    // Внутри createChatService:
+    async ensureBothParticipants(
+      chatId: bigint,
+      firstUserId: string,
+      secondUserId: string
+    ): Promise<void> {
+      const bothExist = await chatRepo.existsBoth(chatId, firstUserId, secondUserId);
+      if (!bothExist) {
+        throw new ForbiddenError('Forbidden');
       }
     },
 
@@ -111,14 +133,28 @@ export const createChatService = (chatRepo: ChatRepository): ChatService => {
       return chatRepo.findAllByChatId(chatId);
     },
 
-    // MARK: onNewMessage
-    async onNewMessage(
+    // MARK: onNewDirectMessage
+    async onNewDirectMessage(
       chatId: bigint,
-      receiverId: string,
+      senderId: string,
       text: string
     ): Promise<ChatWithParticipants> {
-      await chatRepo.updateLastMessage(chatId, text);
-      await chatRepo.incrementUnreadForParticipant(chatId, receiverId);
+      const participants = await chatRepo.findAllByChatId(chatId);
+
+      const sender = participants.find(p => p.userId === senderId);
+      if (!sender) {
+        throw new ForbiddenError('Forbidden');
+      }
+
+      const receiver = participants.find(p => p.userId !== senderId);
+      if (!receiver) {
+        throw new NotFoundError('Receiver', chatId.toString());
+      }
+
+      await Promise.all([
+        chatRepo.updateLastMessage(chatId, text),
+        chatRepo.incrementUnreadForParticipant(chatId, receiver.userId),
+      ]);
 
       const updatedChat = await chatRepo.findById(chatId);
       if (!updatedChat) {
@@ -152,7 +188,7 @@ export const createChatService = (chatRepo: ChatRepository): ChatService => {
     },
 
     async resetUnreadForParticipant(chatId, userId) {
-      return chatRepo.resetUnreadForParticipant(chatId, userId)
+      return chatRepo.resetUnreadForParticipant(chatId, userId);
     },
 
     // MARK: updateChatSettings
