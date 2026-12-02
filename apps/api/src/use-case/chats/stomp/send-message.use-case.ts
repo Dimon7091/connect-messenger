@@ -1,12 +1,14 @@
-import type { MessageNewResponse, SendMessageDto } from '@messenger/shared-schema';
+import type { MessageNewResponse, ReplyContext, SendMessageDto } from '@messenger/shared-schema';
 import type { ChatService } from '../../../modules/chats/chat.service.js';
 import type { MessageService } from '../../../modules/messages/message.service.js';
 import type { TransactionRunner } from '../../../infra/transaction-runner.js';
+import type { UserService } from '../../../modules/users/user.service.js';
 
 // Что доступно внутри транзакции
 interface SendMessageServices {
   chatService: ChatService;
   messageService: MessageService;
+  userService: UserService;
 }
 
 export interface SendMessageUseCase {
@@ -18,7 +20,7 @@ export function createSendMessageUseCase(deps: {
 }): SendMessageUseCase {
   return {
     async execute(input) {
-      return deps.tx.run(async ({ chatService, messageService }) => {
+      return deps.tx.run(async ({ chatService, messageService, userService }) => {
         const chat = await chatService.onNewDirectMessage(
           input.chatId,
           input.senderId,
@@ -32,14 +34,19 @@ export function createSendMessageUseCase(deps: {
           receiverId: receiver!.userId,
         });
 
-        let replyContext: MessageNewResponse['message']['replyContext'];
-        if (input.replyToId) {
-          const replied = await messageService.getMessageById(input.replyToId);
-          if (replied && replied.chatId === newMessage.chatId) {
+        // Загрузка ReplyContext если есть
+        let replyContext: ReplyContext | undefined = undefined;
+
+        if (newMessage.replyToId) {
+          const replyMsg = await messageService.getMessageById(newMessage.replyToId);
+
+          if (replyMsg) {
+            const sender = await userService.getById(replyMsg.senderId);
+
             replyContext = {
-              originalMessageId: replied.id.toString(),
-              senderName: replied.senderId,
-              textSnippet: (replied.text ?? '').substring(0, 100),
+              originalMessageId: replyMsg?.id.toString(),
+              senderName: sender.firstName,
+              textSnippet: replyMsg.text ?? '',
             };
           }
         }
@@ -68,7 +75,7 @@ export function createSendMessageUseCase(deps: {
             replyToId: input.replyToId?.toString() ?? undefined,
             attachments: newMessage.attachments,
             readBy: newMessage.readBy ?? [input.senderId],
-            replyContext: replyContext ?? null,
+            replyContext: replyContext ?? undefined,
           },
         };
       });

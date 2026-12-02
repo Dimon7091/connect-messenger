@@ -11,9 +11,15 @@ import {
   createPaginatedResponse,
   getPaginationParams,
 } from '../../utils/pagination.js';
+import type { DbExecutor } from '../../infra/transaction-runner.js';
+
+type DbOrTx = DbExecutor;
 
 export interface UserRepository {
-  //Базовый CRUD
+  // MARK: withExecutor
+  withExecutor(executor: DbOrTx): UserRepository;
+
+  // Базовый CRUD
   create(data: NewUser): Promise<PublicUser>;
   update(id: string, data: UpdateUserDto): Promise<PublicUser | null>;
   findById(id: string): Promise<RowUser | null>;
@@ -37,54 +43,63 @@ export interface UserRepository {
   findPaginated(query: UsersOffsetPaginationQuery): Promise<PaginatedResponse<PublicUser>>;
 }
 
-// Словарь разрешенных колонок для сортировки пользователей
 const USER_SORT_COLUMNS = {
   createdAt: usersTable.createdAt,
   userName: usersTable.userName,
   firstName: usersTable.firstName,
 } as const;
 
-const MAX_IDS = 100;
+const MAX_IDS = 1000;
 
-export function createUserRepository(db: DbInstance): UserRepository {
-  return {
+export function createUserRepository(getDb: () => DbOrTx): UserRepository {
+  const repository: UserRepository = {
+    // MARK: withExecutor
+    withExecutor(executor: DbOrTx): UserRepository {
+      return createUserRepository(() => executor);
+    },
+
     // MARK: - Базовый CRUD
     async create(data) {
-      const [savedUser] = await db.insert(usersTable).values(data).returning();
+      const [savedUser] = await getDb().insert(usersTable).values(data).returning();
       if (!savedUser) throw new Error('INSERT did not return a user row');
       return savedUser;
     },
 
     async findById(id): Promise<RowUser | null> {
-      const result = await db.query.usersTable.findFirst({
+      const result = await getDb().query.usersTable.findFirst({
         where: (users, { eq }) => eq(users.id, id),
       });
       return (result as RowUser) ?? null;
     },
 
     async findRowByUserName(userName) {
-      const result = await db.query.usersTable.findFirst({
+      const result = await getDb().query.usersTable.findFirst({
         where: (users, { eq }) => eq(users.userName, userName),
       });
       return (result as RowUser) ?? null;
     },
 
     async findAll() {
-      const result = await db.query.usersTable.findMany();
+      const result = await getDb().query.usersTable.findMany();
       return result as PublicUser[];
     },
 
     async update(id, data) {
       if (!data || Object.keys(data).length === 0) {
-        return await this.findById(id);
+        return await repository.findById(id);
       }
 
-      await db.update(usersTable).set(data).where(eq(usersTable.id, id));
-      return (await this.findById(id)) ?? null;
+      const [updated] = await getDb()
+        .update(usersTable)
+        .set(data)
+        .where(eq(usersTable.id, id))
+        .returning();
+
+      return (updated as PublicUser) ?? null;
     },
 
     async findByUserNameStartingWith(searchQuery) {
-      return await db
+      return await getDb()
         .select()
         .from(usersTable)
         .where(and(ilike(usersTable.userName, `${searchQuery}%`), eq(usersTable.isDeleted, false)))
@@ -93,87 +108,81 @@ export function createUserRepository(db: DbInstance): UserRepository {
 
     async findByIds(ids) {
       if (ids.length === 0) return [];
-      if (ids.length > 1000) {
+      if (ids.length > MAX_IDS) {
         throw new Error(`findByIds: too many ids (${ids.length} > ${MAX_IDS})`);
       }
 
-      const result = await db
+      return await getDb()
         .select()
         .from(usersTable)
         .where(and(inArray(usersTable.id, ids), eq(usersTable.isDeleted, false)));
-
-      return result;
     },
 
     async deleteById(id) {
-      await db.delete(usersTable).where(eq(usersTable.id, id)).returning();
+      await getDb().delete(usersTable).where(eq(usersTable.id, id)).returning();
     },
 
     // MARK: - Доп функции
     async existsByUserId(id) {
-      const [result] = await db
+      const [result] = await getDb()
         .select({ id: usersTable.id })
         .from(usersTable)
         .where(eq(usersTable.id, id))
         .limit(1);
-
       return !!result;
     },
 
     async existsByUserName(userName) {
-      const [result] = await db
+      const [result] = await getDb()
         .select({ id: usersTable.id })
         .from(usersTable)
         .where(eq(usersTable.userName, userName))
         .limit(1);
-
       return !!result;
     },
 
     async isAdmin(userId) {
-      const [user] = await db
+      const [user] = await getDb()
         .select({ role: usersTable.role })
         .from(usersTable)
         .where(and(eq(usersTable.id, userId), eq(usersTable.isDeleted, false)))
         .limit(1);
-
       return user?.role === 'admin';
     },
 
     async hasAdmin(): Promise<boolean> {
-      const [admin] = await db
+      const [admin] = await getDb()
         .select({ id: usersTable.id })
         .from(usersTable)
         .where(eq(usersTable.role, 'admin'))
         .limit(1);
-
       return Boolean(admin);
     },
 
     async isUserDeleted(id) {
-      const [result] = await db
+      const [result] = await getDb()
         .select({ isDeleted: usersTable.isDeleted })
         .from(usersTable)
-        .where(eq(usersTable.id, id));
-
+        .where(eq(usersTable.id, id))
+        .limit(1);
       return result?.isDeleted ?? false;
     },
 
     async softDeleteAndAnonymize(id, anonymizedData) {
-      const [deletedUser] = await db
+      const [deletedUser] = await getDb()
         .update(usersTable)
         .set(anonymizedData)
         .where(eq(usersTable.id, id))
         .returning();
-      return deletedUser ?? null;
+      return (deletedUser as PublicUser) ?? null;
     },
 
     async countAll() {
-      return await db.$count(usersTable);
+      return await getDb().$count(usersTable);
     },
 
     async countDeleted() {
-      return await db.$count(usersTable, and(eq(usersTable.isDeleted, true)));
+      return await getDb().$count(usersTable, eq(usersTable.isDeleted, true));
     },
 
     // MARK: Пагинация
@@ -181,12 +190,12 @@ export function createUserRepository(db: DbInstance): UserRepository {
       const { limit, offset } = getPaginationParams(query);
       const orderBy = buildOrderBy(USER_SORT_COLUMNS, query.sortBy, query.sortOrder, usersTable.id);
 
-      // Формируем условие поиска, если передан параметр search
       const whereClause = query.search
         ? ilike(usersTable.userName, `%${query.search}%`)
         : undefined;
 
-      // Передаем whereClause в ОБА запроса
+      const db = getDb();
+
       const [items, total] = await Promise.all([
         db
           .select()
@@ -201,4 +210,6 @@ export function createUserRepository(db: DbInstance): UserRepository {
       return createPaginatedResponse(items as PublicUser[], total, query);
     },
   };
+
+  return repository;
 }

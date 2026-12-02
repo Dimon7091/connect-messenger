@@ -1,7 +1,7 @@
 import type { Message } from '@messenger/database';
 import type { MessageRepository, FindMessagesParams } from './message.repository.js';
 import { BadRequestError, ConflictError, NotFoundError } from '../../lib/errors.js';
-import type { SendMessageDto, SendMessageRequest } from '@messenger/shared-schema';
+import type { ReplyContext, SendMessageDto, SendMessageRequest } from '@messenger/shared-schema';
 
 type DbOrTx = Parameters<MessageRepository['withExecutor']>[0];
 

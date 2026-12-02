@@ -43,6 +43,7 @@ export const stompChatRouter = fp(async (app: FastifyInstance) => {
     scope: tx => ({
       chatService: app.chatService.withExecutor(tx),
       messageService: app.messageService.withExecutor(tx),
+      userService: app.userService.withExecutor(tx)
     }),
   });
   const sendMessageUseCase = createSendMessageUseCase({ tx: sendMessageTx });

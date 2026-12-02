@@ -10,8 +10,7 @@ declare module 'fastify' {
 }
 
 export const messagePlugin = fp(async app => {
-  const txManager = createTxManager(app.db);
-  const messageRepository = createMessageRepository(txManager.getDb);
+  const messageRepository = createMessageRepository(() => app.db);
   const messageService = createMessageService(messageRepository);
 
   app.decorate('messageService', messageService);

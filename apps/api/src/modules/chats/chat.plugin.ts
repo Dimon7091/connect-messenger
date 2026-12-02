@@ -10,8 +10,7 @@ declare module 'fastify' {
 }
 
 export const chatPlugin = fp(async app => {
-  const txManager = createTxManager(app.db);
-  const chatRepository = createChatRepository(txManager.getDb);
+  const chatRepository = createChatRepository(() => app.db);
   const chatService = createChatService(chatRepository);
 
   app.decorate('chatService', chatService);

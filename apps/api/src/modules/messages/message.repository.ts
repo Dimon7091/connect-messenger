@@ -14,10 +14,11 @@ import {
   or,
   ne,
 } from '@messenger/database';
+import type { DbExecutor } from '../../infra/transaction-runner.js';
 
 const messagesTable = schema.messagesTable;
 
-type DbOrTx = Pick<DbInstance, 'select' | 'insert' | 'update' | 'delete' | 'query'>;
+type DbOrTx = DbExecutor;
 
 export interface FindMessagesParams {
   chatId: bigint;

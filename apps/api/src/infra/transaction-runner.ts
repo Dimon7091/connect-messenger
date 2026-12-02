@@ -4,7 +4,12 @@ export interface TransactionRunner<TServices> {
   run<T>(fn: (services: TServices) => Promise<T>): Promise<T>;
 }
 
-type DbOrTx = Pick<DbInstance, 'select' | 'insert' | 'update' | 'delete' | 'query'>;
+export type DbExecutor = Pick<
+  DbInstance,
+  'select' | 'insert' | 'update' | 'delete' | 'query' | 'execute' | '$count'
+>;
+
+type DbOrTx = DbExecutor;
 
 export function createDrizzleTransactionRunner<TServices>(opts: {
   db: DbInstance;

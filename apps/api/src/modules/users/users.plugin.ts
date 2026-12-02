@@ -10,7 +10,7 @@ declare module 'fastify' {
 }
 
 export const usersPlugin = fp(async app => {
-  const userRepository = createUserRepository(app.db);
+  const userRepository = createUserRepository(() => app.db);
   const userService = createUserService(userRepository);
 
   app.decorate('userService', userService);

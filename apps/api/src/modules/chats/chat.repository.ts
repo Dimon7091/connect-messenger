@@ -12,11 +12,12 @@ import {
   type NewChatParticipant,
   inArray,
 } from '@messenger/database';
+import type { DbExecutor } from '../../infra/transaction-runner.js';
 
 const chatsTable = schema.chatsTable;
 const chatParticipantsTable = schema.chatParticipantsTable;
 
-type DbOrTx = Pick<DbInstance, 'select' | 'insert' | 'update' | 'delete' | 'query'>;
+type DbOrTx = DbExecutor;
 
 export interface ChatRepository {
   // MARK: withExecutor

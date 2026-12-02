@@ -16,7 +16,10 @@ export const chatsRoutes: FastifyPluginAsync = async app => {
   // Инициализируем нужные Use Cases, передавая зависимости из Fastify
   const getOrCreateChatUseCase = createGetOrCreateUseCase({ chatService: app.chatService });
   const getUserChatsUseCase = createGetUserChatsUseCase({ chatService: app.chatService });
-  const getChatHistoryUseCase = createGetChatHistoryUseCase({ messageService: app.messageService });
+  const getChatHistoryUseCase = createGetChatHistoryUseCase({
+    messageService: app.messageService,
+    userService: app.userService,
+  });
 
   // Защищенные маршруты
   await app.register(async protectedRoute => {

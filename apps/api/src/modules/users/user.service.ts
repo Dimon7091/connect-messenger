@@ -8,7 +8,11 @@ import type { UserRepository } from './user.repository.js';
 import { ConflictError, NotFoundError } from '../../lib/errors.js';
 import type { NewUser } from '@messenger/database';
 
+type DbOrTx = Parameters<UserRepository['withExecutor']>[0];
+
 export interface UserService {
+  withExecutor(executor: DbOrTx): UserService;
+  // Методы
   create(user: NewUser, role?: UserRole): Promise<PublicUser>;
   update(id: string, dto: UpdateUserDto): Promise<PublicUser>;
   getById(id: string): Promise<PublicUser>;
@@ -28,6 +32,10 @@ export interface UserService {
 
 export function createUserService(repo: UserRepository): UserService {
   return {
+    withExecutor(executor) {
+      return createUserService(repo.withExecutor(executor));
+    },
+
     async create(user: NewUser) {
       const existing = await repo.existsByUserName(user.userName);
       if (existing) {
