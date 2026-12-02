@@ -249,9 +249,9 @@ const replySenderName = computed(() => {
   if (msg.replyContext?.senderName) return msg.replyContext.senderName;
   const user = userStore.getUserFromCache(msg.senderId);
   if (user) {
-    if (user.profile.firstName && user.profile.lastName)
-      return `${user.profile.firstName} ${user.profile.lastName}`;
-    return user.profile.firstName || user.userName || 'пользователь';
+    if (user.firstName && user.lastName)
+      return `${user.firstName} ${user.lastName}`;
+    return user.firstName || user.userName || 'пользователь';
   }
   return 'пользователь';
 });
