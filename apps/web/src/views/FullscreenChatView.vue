@@ -4,6 +4,7 @@
     <SelectionActionBar
       :selectedCount="selectedCount"
       :selectionMode="selectionMode"
+      :canDelete="canDeleteSelection"
       @reset="resetSelection"
       @reply="replyToSelectedMessage"
       @delete="deleteSelectedMessages"
@@ -194,6 +195,7 @@ const currentChat = ref<Chat | null>(null);
 const sending = ref(false);
 const selectionMode = ref(false);
 const selectedCount = ref(0);
+const canDeleteSelection = ref(false);
 const messageListRef = ref<InstanceType<typeof ChatMessageList>>();
 const chatInputRef = ref<InstanceType<typeof ChatInput>>();
 
@@ -394,6 +396,18 @@ const unreadMessagesCount = computed(() => {
 const onSelectionChange = (selectedIds: Set<string>) => {
   selectionMode.value = selectedIds.size > 0;
   selectedCount.value = selectedIds.size;
+
+  // Удалять можно только свои сообщения.
+  // Если хоть одно сообщение не найдено или его senderId !== currentUserId — блокируем.
+  if (selectedIds.size === 0) {
+    canDeleteSelection.value = false;
+    return;
+  }
+
+  canDeleteSelection.value = Array.from(selectedIds).every(id => {
+    const msg = messages.value.find(m => m.id === id);
+    return msg?.senderId === currentUserId.value;
+  });
 };
 
 const resetSelection = () => {
