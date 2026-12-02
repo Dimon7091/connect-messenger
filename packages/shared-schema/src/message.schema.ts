@@ -35,12 +35,13 @@ export const MessagesDeletedRequestSchema = z.object({
   messagesIds: z.array(TsidInputSchema),
 });
 
-export const MessageDeletedResponseSchema = z.object({
-  chatId: TsidOutputSchema,
-  deletedMessagesIds: z.array(TsidOutputSchema),
-  chatUpdatedAt: z.coerce.date(),
-  unreadCount: z.number().int().nullable(),
-  lastMessage: z.string().nullable(),
+export const MessagesDeletedResponseSchema = z.object({
+  chatId: z.string(),
+  deletedMessagesIds: z.array(z.string()),
+  chatUpdatedAt: z.string(),
+  unreadCount: z.number().int().nullish(),
+  lastMessage: z.string().nullish(),
+  receiverId: z.string(),
 });
 
 export const MessageResponseSchema = z.object({
@@ -135,8 +136,8 @@ export type SendMessageRequest = z.input<typeof SendMessageRequestSchema>;
 export type SendMessageDto = z.infer<typeof SendMessageRequestSchema>;
 export type MessageReadRequest = z.input<typeof MessageReadRequestSchema>;
 export type MessageReadResponse = z.infer<typeof MessageReadResponseSchema>;
-export type MessagesDeletedRequest = z.infer<typeof MessagesDeletedRequestSchema>;
-export type MessageDeletedResponse = z.infer<typeof MessageDeletedResponseSchema>;
+export type MessagesDeletedRequest = z.input<typeof MessagesDeletedRequestSchema>;
+export type MessagesDeletedResponse = z.infer<typeof MessagesDeletedResponseSchema>;
 export type AllMessagesReadRequest = z.input<typeof AllMessagesReadRequestSchema>;
 export type AllMessagesReadResponse = z.infer<typeof AllMessagesReadResponseSchema>;
 export type MarkMessageAsDeliveredRequest = z.infer<typeof MarkMessageAsDeliveredRequestSchema>;

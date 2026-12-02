@@ -40,6 +40,7 @@ export interface ChatRepository {
   existsBoth(chatId: bigint, firstUserId: string, secondUserId: string): Promise<boolean>;
   incrementUnreadForParticipant(chatId: bigint, userId: string): Promise<void>;
   decrementUnreadForParticipant(chatId: bigint, userId: string): Promise<void>;
+  decreaseUnreadCountForParticipant(chatId: bigint, userId: string, amount: number): Promise<void>;
   resetUnreadForParticipant(chatId: bigint, userId: string): Promise<void>;
   markAsRead(
     chatId: bigint,
@@ -237,6 +238,17 @@ export const createChatRepository = (getDb: () => DbOrTx): ChatRepository => ({
       .update(chatParticipantsTable)
       .set({
         unreadCount: 0,
+      })
+      .where(
+        and(eq(chatParticipantsTable.chatId, chatId), eq(chatParticipantsTable.userId, userId))
+      );
+  },
+
+  async decreaseUnreadCountForParticipant(chatId, userId, amount) {
+    await getDb()
+      .update(chatParticipantsTable)
+      .set({
+        unreadCount: sql`GREATEST(${chatParticipantsTable.unreadCount} - ${amount}, 0)`,
       })
       .where(
         and(eq(chatParticipantsTable.chatId, chatId), eq(chatParticipantsTable.userId, userId))

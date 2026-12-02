@@ -407,11 +407,9 @@ const deleteSelectedMessages = () => {
 const handleDeleteMessages = async (ids: string[]) => {
   if (!currentChat.value || ids.length === 0) return;
   try {
-    const success = await messageStore.deleteMessagesOnServer?.(currentChat.value.id, ids);
-    if (success) {
-      messageStore.deleteMessagesLocally(currentChat.value.id, ids);
-      resetSelection();
-    }
+    wsStore.deleteMessages(currentChat.value.id, ids);
+    messageStore.deleteMessagesLocally(currentChat.value.id, ids);
+    resetSelection();
   } catch (error) {
     console.error('Ошибка удаления сообщений:', error);
   }

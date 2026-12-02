@@ -33,6 +33,7 @@ export interface MessageRepository {
 
   findById(id: bigint): Promise<Message | undefined>;
   findChatHistory(params: FindMessagesParams): Promise<Message[]>;
+  findLastChatMessage(chatId: bigint): Promise<Message | undefined>;
   findLastVisibleMessage(chatId: bigint, userId: string): Promise<Message | undefined>;
   create(data: NewMessage): Promise<Message>;
   updateText(id: bigint, text: string): Promise<Message | undefined>;
@@ -48,6 +49,7 @@ export interface MessageRepository {
   markAllChatMessagesAsRead(chatId: bigint, userId: string): Promise<void>;
   softDeleteForUser(id: bigint, userId: string): Promise<boolean>;
   deleteById(id: bigint): Promise<boolean>;
+  deleteByIdsInChat(chatId: bigint, senderId: string, ids: bigint[]): Promise<bigint[] | undefined>;
 }
 
 export const createMessageRepository = (getDb: () => DbOrTx): MessageRepository => ({
@@ -96,6 +98,18 @@ export const createMessageRepository = (getDb: () => DbOrTx): MessageRepository 
       .where(and(...conditions))
       .orderBy(desc(messagesTable.createdAt))
       .limit(safeLimit);
+  },
+
+  // MARK: findLastChatMessage
+  async findLastChatMessage(chatId: bigint): Promise<Message | undefined> {
+    const [message] = await getDb()
+      .select()
+      .from(messagesTable)
+      .where(eq(messagesTable.chatId, chatId))
+      .orderBy(desc(messagesTable.id))
+      .limit(1);
+
+    return message;
   },
 
   // MARK: findLastVisibleMessage
@@ -290,5 +304,29 @@ export const createMessageRepository = (getDb: () => DbOrTx): MessageRepository 
       .returning({ id: messagesTable.id });
 
     return Boolean(deleted);
+  },
+
+  // MARK: deleteByIdsInChat
+  async deleteByIdsInChat(
+    chatId: bigint,
+    senderId: string,
+    ids: bigint[]
+  ): Promise<bigint[] | undefined> {
+    if (ids.length === 0) return undefined;
+
+    const deleted = await getDb()
+      .delete(messagesTable)
+      .where(
+        and(
+          eq(messagesTable.chatId, chatId),
+          eq(messagesTable.senderId, senderId),
+          inArray(messagesTable.id, ids)
+        )
+      )
+      .returning({ id: messagesTable.id });
+
+    if (deleted.length === 0) return undefined;
+
+    return deleted.map(row => row.id);
   },
 });

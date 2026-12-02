@@ -10,6 +10,7 @@ export interface MessageService {
   // Методы
   createMessage(input: SendMessageDto): Promise<Message>;
   getMessageById(messageId: bigint): Promise<Message>;
+  getLastChatMessage(chatId: bigint): Promise<Message | undefined>;
   getChatHistory(params: FindMessagesParams): Promise<Message[]>;
   getLastVisibleMessage(chatId: bigint, userId: string): Promise<Message | undefined>;
   markAsDelivered(id: bigint, receiverId: string): Promise<Message | undefined>;
@@ -17,6 +18,7 @@ export interface MessageService {
   markAllChatMessagesAsRead(chatId: bigint, userId: string): Promise<void>;
   deleteMessageForSelf(messageId: bigint, userId: string): Promise<void>;
   deleteMessageForAll(messageId: bigint, userId: string): Promise<Message>;
+  deleteByIdsInChat(chatId: bigint, senderId: string, ids: bigint[]): Promise<bigint[] | undefined>;
 }
 
 export const createMessageService = (messageRepo: MessageRepository): MessageService => {
@@ -57,6 +59,11 @@ export const createMessageService = (messageRepo: MessageRepository): MessageSer
         deletedBy: [],
         readBy: [input.senderId], // Отправитель по умолчанию уже прочитал свое сообщение
       });
+    },
+
+    // MARK: getLastMessageById
+    async getLastChatMessage(chatId) {
+      return messageRepo.findLastChatMessage(chatId);
     },
 
     // MARK: getMessageById
@@ -149,6 +156,10 @@ export const createMessageService = (messageRepo: MessageRepository): MessageSer
       }
 
       return message; // Возвращаем удаленное сообщение, чтобы use-case мог проверить, не было ли оно lastMessage в чате
+    },
+
+    async deleteByIdsInChat(chatId, senderId, ids): Promise<bigint[] | undefined> {
+      return messageRepo.deleteByIdsInChat(chatId, senderId, ids);
     },
   };
 };

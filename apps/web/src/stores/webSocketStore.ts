@@ -8,7 +8,6 @@ import type { Message, Chat } from '@/types/index';
 import { useChatStore } from '@/stores/chatStore';
 import type {
   SentMessagePayloand,
-  TypingPayload,
   ErrorPayload,
   ConnectionPayload,
   ChatHistoryClearedResponse,
@@ -23,6 +22,7 @@ import type {
   MessageNewResponse,
   MessageReadRequest,
   MessageReadResponse,
+  MessagesDeletedRequest,
   SendMessageRequest,
   TypingRequest,
   TypingResponse,
@@ -330,7 +330,7 @@ export const useWebSocketStore = defineStore('websocket', () => {
       chatStore.clearChatUnreadCountLocally(data.chatId);
     });
 
-    wsClient.on('message_deleted', (payload: unknown) => {
+    wsClient.on('messages_deleted', (payload: unknown) => {
       const data = payload as {
         chatId: string;
         deletedMessagesIds: string[] | number[];
@@ -541,6 +541,15 @@ export const useWebSocketStore = defineStore('websocket', () => {
     wsClient.send(isTyping ? 'typing_start' : 'typing_stop', payload);
   };
 
+  const deleteMessages = (chatId: string, messagesIds: string[]): void => {
+    if (!isConnected.value) return;
+    const payload: MessagesDeletedRequest = {
+      chatId,
+      messagesIds,
+    };
+    wsClient.send('messages_delete', payload);
+  };
+
   const disconnect = (): void => {
     wsClient.disconnect();
     isConnected.value = false;
@@ -635,6 +644,7 @@ export const useWebSocketStore = defineStore('websocket', () => {
     markAsRead,
     markAllAsRead,
     markAsDelivered,
+    deleteMessages,
     sendTyping,
     disconnect,
     reconnect,

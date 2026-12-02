@@ -1,4 +1,4 @@
-import type { ChatParticipant, ChatWithParticipants } from '@messenger/database';
+import type { Chat, ChatParticipant, ChatWithParticipants } from '@messenger/database';
 import type { ChatRepository } from './chat.repository.js';
 import { ConflictError, ForbiddenError, NotFoundError } from '../../lib/errors.js';
 
@@ -14,6 +14,12 @@ export interface ChatService {
   ensureBothParticipants(chatId: bigint, firstUserId: string, secondUserId: string): Promise<void>;
   findChatParticipants(chatId: bigint): Promise<ChatParticipant[]>;
   onNewDirectMessage(chatId: bigint, senderId: string, text: string): Promise<ChatWithParticipants>;
+  onDeleteMessages(
+    chatId: bigint,
+    senderId: string,
+    lastMessage: string,
+    amount: number
+  ): Promise<ChatWithParticipants>;
   markChatAsRead(
     chatId: bigint,
     userId: string,
@@ -22,6 +28,7 @@ export interface ChatService {
   incrementUnreadForParticipant(chatId: bigint, userId: string): Promise<void>;
   decrementUnreadForParticipant(chatId: bigint, userId: string): Promise<void>;
   resetUnreadForParticipant(chatId: bigint, userId: string): Promise<void>;
+  updateLastMessage(chatId: bigint, messageText: string): Promise<Chat>;
 
   updateChatSettings(
     chatId: bigint,
@@ -164,6 +171,28 @@ export const createChatService = (chatRepo: ChatRepository): ChatService => {
       return updatedChat;
     },
 
+    async onDeleteMessages(
+      chatId,
+      senderId,
+      lastMessage,
+      amount: number
+    ): Promise<ChatWithParticipants> {
+      const participants = await chatRepo.findAllByChatId(chatId);
+      const receiver = participants.find(p => p.userId !== senderId);
+      if (!receiver) {
+        throw new Error('Participant is empty');
+      }
+
+      await chatRepo.updateLastMessage(chatId, lastMessage);
+      await chatRepo.decreaseUnreadCountForParticipant(chatId, receiver.userId, amount);
+
+      const updatedChat = await chatRepo.findById(chatId);
+      if (!updatedChat) {
+        throw new NotFoundError('Chat', chatId.toString());
+      }
+      return updatedChat;
+    },
+
     // MARK: markChatAsRead
     async markChatAsRead(
       chatId: bigint,
@@ -189,6 +218,15 @@ export const createChatService = (chatRepo: ChatRepository): ChatService => {
 
     async resetUnreadForParticipant(chatId, userId) {
       return chatRepo.resetUnreadForParticipant(chatId, userId);
+    },
+
+    // MARK: updateLastMessage
+    async updateLastMessage(chatId, messageText) {
+      const updateChat = await chatRepo.updateLastMessage(chatId, messageText);
+      if (!updateChat) {
+        throw new NotFoundError('Chat', chatId.toString());
+      }
+      return updateChat;
     },
 
     // MARK: updateChatSettings

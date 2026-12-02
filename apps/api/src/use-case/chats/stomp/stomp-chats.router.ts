@@ -19,6 +19,7 @@ import { createMessageReadUseCase } from './message-read.use-case.js';
 import { createMessageDeliveredUseCase } from './message-delivered.use-case.js';
 import { createDrizzleTransactionRunner } from '../../../infra/transaction-runner.js';
 import { AppError } from '../../../lib/errors.js';
+import { createDeleteMessagesForSelfUseCase } from './delete-messages-for-self.use-case.js';
 
 function sendToUserEvent<TSchema extends z.ZodType>(
   stomp: StompBroker,
@@ -58,6 +59,10 @@ export const stompChatRouter = fp(async (app: FastifyInstance) => {
     chatService: app.chatService,
   });
   const messageDeliveredUseCase = createMessageDeliveredUseCase({
+    messageService: app.messageService,
+    chatService: app.chatService,
+  });
+  const messagesDeleteForSelfUseCase = createDeleteMessagesForSelfUseCase({
     messageService: app.messageService,
     chatService: app.chatService,
   });
@@ -173,6 +178,28 @@ export const stompChatRouter = fp(async (app: FastifyInstance) => {
               type: 'all_messages_read',
               payload: response,
             });
+          } else {
+            app.log.debug('STOMP: all_message_read skipped');
+          }
+          break;
+        }
+
+        // MARK: - Messages delete
+        case 'messages_delete': {
+          const request = event.payload;
+          const response = await messagesDeleteForSelfUseCase.execute(request, userId);
+
+          if (response) {
+            sendToUserEvent(
+              stomp,
+              response.receiverId,
+              'private',
+              OutgoingWsSchemas.messages_deleted,
+              {
+                type: 'messages_deleted',
+                payload: response,
+              }
+            );
           } else {
             app.log.debug('STOMP: all_message_read skipped');
           }

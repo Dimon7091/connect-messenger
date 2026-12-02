@@ -10,7 +10,8 @@ export type WSEventType =
   | 'message_delivered'
   | 'message_read'
   | 'all_messages_read'
-  | 'message_deleted'
+  | 'messages_delete'
+  | 'messages_deleted'
   | 'chat_history_cleared'
   | 'user_status'
   | 'user_status_subscribe'
@@ -98,7 +99,7 @@ export interface AllMessagesReadPayload {
 
 export interface MessageDeletedPayload {
   chatId: string;
-  messageId: string;
+  messagesIds: string[];
 }
 
 export interface MessageDeletedResponse {
