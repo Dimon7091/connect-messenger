@@ -1,9 +1,8 @@
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { closeTestApp, createTestApp } from '../../../types/setup.js';
+import { closeTestApp, createTestApp } from '../../../test/setup.js';
 import {
   countInvitationsInDb,
-  createInvitation,
   createInvitationInDb,
   createUserInDb,
 } from '../../../test/factories.js';

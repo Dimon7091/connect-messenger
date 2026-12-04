@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { CreateUserSchema, type CreateUserDto } from '@messenger/shared-schema';
-import { closeTestApp, createTestApp } from '../../../types/setup.js';
+import { closeTestApp, createTestApp } from '../../../test/setup.js';
 import { resetDb } from '../../../test/helpers.js';
 
 const URL = '/api/v1/auth/register';

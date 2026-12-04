@@ -4,7 +4,7 @@ import { NotFoundError } from '../../../lib/errors.js';
 
 export function createGetUserChatsUseCase(deps: { chatService: ChatService }) {
   return {
-    async getChats(userId: string): Promise<ChatResponse[]> {
+    async execute(userId: string): Promise<ChatResponse[]> {
       const chats = await deps.chatService.getUserChats(userId);
 
       const response = [];
@@ -23,6 +23,7 @@ export function createGetUserChatsUseCase(deps: { chatService: ChatService }) {
           updatedAt: chat.updatedAt.toISOString(),
           createdBy: chat.createdBy,
           lastMessage: chat.lastMessage,
+          lastMessageAt: chat.lastMessageAt?.toISOString() ?? undefined,
         });
       }
       return response;

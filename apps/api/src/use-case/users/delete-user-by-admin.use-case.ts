@@ -15,7 +15,7 @@ export function createDeleteUserByAdminUseCase(deps: { userService: UserService 
   }
 
   return {
-    async softDelete(id: string): Promise<UserAdminResponse> {
+    async execute(id: string): Promise<UserAdminResponse> {
       const deletedUser = await deps.userService.softDelete(id);
       return toAdminResponse(deletedUser);
     },

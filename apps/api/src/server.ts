@@ -23,4 +23,6 @@ async function init() {
   }
 }
 
-init();
+if (process.env.NODE_ENV !== 'test') {
+  init();
+}

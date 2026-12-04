@@ -9,7 +9,7 @@ declare module 'fastify' {
 }
 
 export const invitePlugin = fp(async app => {
-  const inviteRepository = createInviteRepository(app.db);
+  const inviteRepository = createInviteRepository(() => app.db);
   const inviteService = createInviteService(inviteRepository);
 
   app.decorate('inviteService', inviteService);

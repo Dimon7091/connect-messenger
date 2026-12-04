@@ -9,7 +9,7 @@ export type WSEventType =
   | 'message_sent'
   | 'message_delivered'
   | 'message_read'
-  | 'all_messages_read'
+  | 'chat_messages_read'
   | 'messages_delete'
   | 'messages_deleted'
   | 'chat_history_cleared'

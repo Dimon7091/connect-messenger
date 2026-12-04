@@ -7,7 +7,7 @@ import {
 } from '@messenger/database';
 import type { HashService } from '../plugins/hash.plugin.js';
 import { createHmac, randomBytes } from 'node:crypto';
-import type { InviteService } from '../modules/invite/index.js';
+import type { InviteService } from '../modules/invites/index.js';
 import { invitationsTable } from '@messenger/database';
 import { chatsTable } from '../../../../packages/database/src/schema/chats.table.js';
 

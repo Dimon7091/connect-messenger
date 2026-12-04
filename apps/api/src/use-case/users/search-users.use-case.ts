@@ -7,7 +7,7 @@ export interface SearchUsersUseCase {
 
 export function createSearchUsersUseCase(deps: { userService: UserService }) {
   return {
-    async findUsers(userName: string): Promise<UserBaseResponse[]> {
+    async execute(userName: string): Promise<UserBaseResponse[]> {
       return deps.userService.findByUserNameStartingWith(userName);
     },
   };

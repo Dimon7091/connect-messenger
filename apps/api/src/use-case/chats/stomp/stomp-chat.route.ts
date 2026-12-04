@@ -13,13 +13,13 @@ import {
 } from '@messenger/shared-schema';
 import type { StompBroker, StompHandler } from '../../../plugins/stompPlugin.js';
 import { createSendMessageUseCase } from './send-message.use-case.js';
-import { createAllChatMessagesReadUseCase } from './all-chat-messages-read.use-case.js';
+import { createMarkDirectChatReadUseCase } from './mark-direct-chat-read.use-case.js';
 import { createCheckChatAccessUseCase } from './check-chat-access.use-case.js';
 import { createMessageReadUseCase } from './message-read.use-case.js';
 import { createMessageDeliveredUseCase } from './message-delivered.use-case.js';
 import { createDrizzleTransactionRunner } from '../../../infra/transaction-runner.js';
 import { AppError } from '../../../lib/errors.js';
-import { createDeleteMessagesForSelfUseCase } from './delete-messages-for-self.use-case.js';
+import { createDeleteOwnMessagesUseCase } from './delete-own-messages.use-case.js';
 
 function sendToUserEvent<TSchema extends z.ZodType>(
   stomp: StompBroker,
@@ -37,21 +37,32 @@ function sendToUserEvent<TSchema extends z.ZodType>(
   );
 }
 
-export const stompChatRouter = fp(async (app: FastifyInstance) => {
+export const stompChatRoutes = fp(async (app: FastifyInstance) => {
   const sendMessageTx = createDrizzleTransactionRunner({
     db: app.db,
     scope: tx => ({
       chatService: app.chatService.withExecutor(tx),
       messageService: app.messageService.withExecutor(tx),
-      userService: app.userService.withExecutor(tx)
     }),
   });
-  const sendMessageUseCase = createSendMessageUseCase({ tx: sendMessageTx });
-
-  const allChatMessagesReadUseCase = createAllChatMessagesReadUseCase({
+  const sendMessageUseCase = createSendMessageUseCase({
+    tx: sendMessageTx,
     messageService: app.messageService,
-    chatService: app.chatService,
+    userService: app.userService,
   });
+
+  const markDirectChatReadTx = createDrizzleTransactionRunner({
+    db: app.db,
+    scope: tx => ({
+      chatService: app.chatService.withExecutor(tx),
+      messageService: app.messageService.withExecutor(tx),
+      userService: app.userService.withExecutor(tx),
+    }),
+  });
+  const markDirectChatReadUseCase = createMarkDirectChatReadUseCase({
+    tx: markDirectChatReadTx,
+  });
+
   const checkChatAccessUseCase = createCheckChatAccessUseCase({
     chatService: app.chatService,
   });
@@ -63,9 +74,16 @@ export const stompChatRouter = fp(async (app: FastifyInstance) => {
     messageService: app.messageService,
     chatService: app.chatService,
   });
-  const messagesDeleteForSelfUseCase = createDeleteMessagesForSelfUseCase({
-    messageService: app.messageService,
-    chatService: app.chatService,
+
+  const deleteOwnMessagesTx = createDrizzleTransactionRunner({
+    db: app.db,
+    scope: tx => ({
+      chatService: app.chatService.withExecutor(tx),
+      messageService: app.messageService.withExecutor(tx),
+    }),
+  });
+  const deleteOwnMessagesUseCase = createDeleteOwnMessagesUseCase({
+    tx: deleteOwnMessagesTx,
   });
 
   const chatHandler: StompHandler = async (rawEvent, headers, stomp) => {
@@ -161,9 +179,9 @@ export const stompChatRouter = fp(async (app: FastifyInstance) => {
         }
 
         // MARK: - All messages read
-        case 'all_messages_read': {
+        case 'chat_messages_read': {
           const request = event.payload;
-          const senderId = await allChatMessagesReadUseCase.execute(request.chatId, userId);
+          const senderId = await markDirectChatReadUseCase.execute(request.chatId, userId);
 
           if (senderId) {
             const response: AllMessagesReadResponse = {
@@ -171,12 +189,12 @@ export const stompChatRouter = fp(async (app: FastifyInstance) => {
             };
 
             sendToUserEvent(stomp, senderId, 'private', OutgoingWsSchemas.all_messages_read, {
-              type: 'all_messages_read',
+              type: 'chat_messages_read',
               payload: response,
             });
 
             sendToUserEvent(stomp, userId, 'private', OutgoingWsSchemas.all_messages_read, {
-              type: 'all_messages_read',
+              type: 'chat_messages_read',
               payload: response,
             });
           } else {
@@ -188,7 +206,7 @@ export const stompChatRouter = fp(async (app: FastifyInstance) => {
         // MARK: - Messages delete
         case 'messages_delete': {
           const request = event.payload;
-          const response = await messagesDeleteForSelfUseCase.execute(request, userId);
+          const response = await deleteOwnMessagesUseCase.execute(request, userId);
 
           if (response) {
             sendToUserEvent(

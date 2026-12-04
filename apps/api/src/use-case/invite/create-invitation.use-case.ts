@@ -1,12 +1,12 @@
 import type { InvitationResponse } from '@messenger/shared-schema';
-import type { InviteService } from '../../modules/invite/index.js';
+import type { InviteService } from '../../modules/invites/index.js';
 
 export function createCreateInvitationUseCase(deps: {
   inviteService: InviteService;
   globalDomain: string;
 }) {
   return {
-    async createInvitation(): Promise<InvitationResponse> {
+    async execute(): Promise<InvitationResponse> {
       const invitation = await deps.inviteService.create();
 
       // Создание ссылки приглашения для клиента

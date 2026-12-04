@@ -45,7 +45,7 @@
         :chat="chat"
         :companion="getChatCompanion(chat)"
         :last-message="chat.lastMessage"
-        :last-message-time="chat.updatedAt"
+        :last-message-time="chat.lastMessageAt ?? chat.createdAt"
         :unread-count="Number(chat.unreadCount)"
         @click="openChat"
         @menu="openMenu"

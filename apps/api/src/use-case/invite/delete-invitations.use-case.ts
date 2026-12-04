@@ -1,8 +1,8 @@
-import type { InviteService } from '../../modules/invite/index.js';
+import type { InviteService } from '../../modules/invites/index.js';
 
 export function createDeleteInvitationsUseCase(deps: { inviteService: InviteService }) {
   return {
-    async deleteAll(): Promise<void> {
+    async execute(): Promise<void> {
       await deps.inviteService.deleteAll();
     },
   };

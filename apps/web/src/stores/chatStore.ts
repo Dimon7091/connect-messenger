@@ -74,6 +74,7 @@ export const useChatStore = defineStore('chat', () => {
       participants: [userId, currentUserId],
       unreadCount: 0,
       lastMessage: '',
+      lastMessageAt: null,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };

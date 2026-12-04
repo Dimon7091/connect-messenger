@@ -12,22 +12,24 @@ import {
   UsersStatisticResponseSchema,
 } from '@messenger/shared-schema';
 import { createUpdateUserUseCase } from './update-user.use-case.js';
-import { createGetUsersUseCase } from './get-users.use-case.js';
+import { createGetCurrentUserUseCase } from './get-current-user.use-case.js';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
-import { createDeleteUserUseCase } from './delete-user.use-case.js';
+import { createDeleteUserSelfUseCase } from './delete-user-self.use-case.js';
 import { createGetUsersStatisticUseCase } from './get-users-statistic.use-case.js';
 import { createDeleteUserByAdminUseCase } from './delete-user-by-admin.use-case.js';
 import z from 'zod';
 import { createSearchUsersUseCase } from './search-users.use-case.js';
 import { createGetUsersByIdsUseCase } from './get-users-by-ids.use-case.js';
+import { createGetPaginatedUsersUseCase } from './get-paginated-users.use-case.js';
 
-export const usersRoutes: FastifyPluginAsync = async app => {
+export const userRoutes: FastifyPluginAsync = async app => {
   // Инициализируем нужные Use Cases, передавая зависимости из Fastify
   const updateUserUseCase = createUpdateUserUseCase({ userService: app.userService });
-  const getUsersUseCase = createGetUsersUseCase({ userService: app.userService });
+  const getCurrentUserUseCase = createGetCurrentUserUseCase({ userService: app.userService });
   const getUsersByIdsUseCase = createGetUsersByIdsUseCase({ userService: app.userService });
+  const getPaginatedUsersUseCase = createGetPaginatedUsersUseCase({ userService: app.userService });
   const getUsersStatisticUseCase = createGetUsersStatisticUseCase({ userService: app.userService });
-  const deleteUserUserCase = createDeleteUserUseCase({ userService: app.userService });
+  const deleteUserSelfUseCase = createDeleteUserSelfUseCase({ userService: app.userService });
   const deleteUserByAdminUseCase = createDeleteUserByAdminUseCase({ userService: app.userService });
   const searchUsersUseCase = createSearchUsersUseCase({ userService: app.userService });
 
@@ -50,7 +52,7 @@ export const usersRoutes: FastifyPluginAsync = async app => {
       },
       async (request, reply) => {
         const { id: userId } = request.params;
-        const response = await deleteUserByAdminUseCase.softDelete(userId);
+        const response = await deleteUserByAdminUseCase.execute(userId);
         return reply.code(200).send(response);
       }
     );
@@ -65,7 +67,7 @@ export const usersRoutes: FastifyPluginAsync = async app => {
         },
       },
       async (request, reply) => {
-        const response = await getUsersByIdsUseCase.getUsers(request.body.ids);
+        const response = await getUsersByIdsUseCase.execute(request.body.ids);
         return reply.code(200).send(response);
       }
     );
@@ -81,7 +83,7 @@ export const usersRoutes: FastifyPluginAsync = async app => {
       },
       async (request, reply) => {
         const userId = request.user.sub;
-        const response = await getUsersUseCase.getById(userId);
+        const response = await getCurrentUserUseCase.execute(userId);
         return reply.code(200).send(response);
       }
     );
@@ -97,7 +99,7 @@ export const usersRoutes: FastifyPluginAsync = async app => {
       },
       async (request, reply) => {
         const { username } = request.query;
-        const response = await searchUsersUseCase.findUsers(username);
+        const response = await searchUsersUseCase.execute(username);
         return reply.code(200).send(response);
       }
     );
@@ -113,7 +115,7 @@ export const usersRoutes: FastifyPluginAsync = async app => {
         },
       },
       async (request, reply) => {
-        const response = await getUsersUseCase.findPaginatedForAdmin(request.query);
+        const response = await getPaginatedUsersUseCase.execute(request.query);
         return reply.code(200).send(response);
       }
     );
@@ -128,7 +130,7 @@ export const usersRoutes: FastifyPluginAsync = async app => {
         },
       },
       async (request, reply) => {
-        const response = await getUsersStatisticUseCase.getUsersStatistic();
+        const response = await getUsersStatisticUseCase.execute();
         return reply.code(200).send(response);
       }
     );
@@ -144,7 +146,7 @@ export const usersRoutes: FastifyPluginAsync = async app => {
       },
       async (request, reply) => {
         const userId = request.user.sub;
-        const response = await updateUserUseCase.update(userId, request.body);
+        const response = await updateUserUseCase.execute(userId, request.body);
         return reply.code(200).send(response);
       }
     );
@@ -154,7 +156,7 @@ export const usersRoutes: FastifyPluginAsync = async app => {
     // Мягкое удаление своего аккаунта
     typedRoute.delete('/me', async (request, reply) => {
       const userId = request.user.sub;
-      await deleteUserUserCase.softDelete(userId);
+      await deleteUserSelfUseCase.execute(userId);
       return reply.code(204).send();
     });
   });

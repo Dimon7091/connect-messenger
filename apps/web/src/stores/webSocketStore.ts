@@ -23,6 +23,7 @@ import type {
   MessageReadRequest,
   MessageReadResponse,
   MessagesDeletedRequest,
+  MessagesDeletedResponse,
   SendMessageRequest,
   TypingRequest,
   TypingResponse,
@@ -263,6 +264,7 @@ export const useWebSocketStore = defineStore('websocket', () => {
           participants: chatData.participants,
           unreadCount: chatData.unreadCount,
           lastMessage: chatData.lastMessage ?? '',
+          lastMessageAt: chatData.lastMessageAt ?? chatData.createdAt,
           createdAt: chatData.createdAt,
           updatedAt: chatData.updatedAt,
         };
@@ -271,7 +273,7 @@ export const useWebSocketStore = defineStore('websocket', () => {
           chatStore.updateChatLocally(chatData.id, {
             unreadCount: chatData.unreadCount,
             lastMessage: chatData.lastMessage || '',
-            updatedAt: chatData.updatedAt,
+            lastMessageAt: chatData.lastMessageAt,
           });
         } else {
           console.log('✅ Чат не существует, добавляем чат:', chatData);
@@ -323,7 +325,7 @@ export const useWebSocketStore = defineStore('websocket', () => {
       chatStore.decrementChatUnreadCountLocally(data.chatId);
     });
 
-    wsClient.on('all_messages_read', (payload: unknown) => {
+    wsClient.on('chat_messages_read', (payload: unknown) => {
       const data = payload as AllMessagesReadResponse;
       console.log('👁️ AllMessages read:', data);
       messageStore.markAllAsRead(data.chatId, userStore.user?.id!);
@@ -331,19 +333,13 @@ export const useWebSocketStore = defineStore('websocket', () => {
     });
 
     wsClient.on('messages_deleted', (payload: unknown) => {
-      const data = payload as {
-        chatId: string;
-        deletedMessagesIds: string[] | number[];
-        chatUpdatedAt: string;
-        unreadCount: number;
-        lastMessage: string | null;
-      };
+      const data = payload as MessagesDeletedResponse;
       const deletedIds = data.deletedMessagesIds.map(id => String(id));
       messageStore.deleteMessagesLocally(data.chatId, deletedIds);
       chatStore.updateChatLocally(data.chatId, {
         unreadCount: data.unreadCount,
         lastMessage: data.lastMessage || '',
-        updatedAt: data.chatUpdatedAt,
+        lastMessageAt: data.lastMessageAt,
       });
       chatStore.$state = { ...chatStore.$state };
       console.log(
@@ -507,7 +503,7 @@ export const useWebSocketStore = defineStore('websocket', () => {
     const payload: AllMessagesReadRequest = {
       chatId,
     };
-    wsClient.send('all_messages_read', payload);
+    wsClient.send('chat_messages_read', payload);
   };
 
   const markAsDelivered = (chatId: string, messageId: string): void => {

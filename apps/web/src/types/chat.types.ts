@@ -8,6 +8,7 @@ export interface Chat {
   avatar?: string;
   participants: string[];
   lastMessage: string;
+  lastMessageAt: string | null | undefined;
   unreadCount: number;
   createdAt: string;
   updatedAt: string;

@@ -3,7 +3,10 @@ import type { InviteRepository } from './invite.repository.js';
 import { randomBytes } from 'node:crypto';
 import { InvitationError } from '../../lib/errors.js';
 
+type DbOrTx = Parameters<InviteRepository['withExecutor']>[0];
+
 export interface InviteService {
+  withExecutor(executor: DbOrTx): InviteService;
   create(): Promise<Invitation>;
   validateAndConsumeInvitation(token: string): Promise<void>;
   getActiveCount(): Promise<number>;
@@ -12,6 +15,10 @@ export interface InviteService {
 
 export function createInviteService(repo: InviteRepository): InviteService {
   return {
+    withExecutor(executor: DbOrTx): InviteService {
+      return createInviteService(repo.withExecutor(executor));
+    },
+
     async create() {
       const newInvitation = {
         token: randomBytes(24).toString('base64url'),
@@ -21,13 +28,11 @@ export function createInviteService(repo: InviteRepository): InviteService {
     },
 
     async validateAndConsumeInvitation(token) {
-      const invitation = await repo.findByToken(token);
+      const deleted = await repo.deleteByToken(token);
 
-      if (!invitation) {
+      if (!deleted) {
         throw new InvitationError('Invitation is invalid');
       }
-
-      repo.deleteByToken(token);
     },
 
     async getActiveCount() {

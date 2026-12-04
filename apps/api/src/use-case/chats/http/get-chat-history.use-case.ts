@@ -13,7 +13,7 @@ export function createGetChatHistoryUseCase(deps: {
   userService: UserService;
 }) {
   return {
-    async getChatHistory(
+    async execute(
       chatId: bigint,
       userId: string,
       limit: number,

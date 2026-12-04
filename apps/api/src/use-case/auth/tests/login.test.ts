@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { closeTestApp, createTestApp } from '../../../types/setup.js';
+import { closeTestApp, createTestApp } from '../../../test/setup.js';
 import type { FastifyInstance } from 'fastify';
 import { type AuthRequestDto } from '@messenger/shared-schema';
 import { createUserInDb } from '../../../test/factories.js';

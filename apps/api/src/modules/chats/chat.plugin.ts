@@ -1,7 +1,6 @@
 import fp from 'fastify-plugin';
 import { createChatRepository } from './chat.repository.js';
 import { createChatService, type ChatService } from './chat.service.js';
-import { createTxManager } from '../../infra/tx-manager.ts.js';
 
 declare module 'fastify' {
   interface FastifyInstance {

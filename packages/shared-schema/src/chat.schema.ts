@@ -26,6 +26,7 @@ export const ChatResponseSchema = z.object({
   participants: z.array(z.string()),
   unreadCount: z.number().int(),
   lastMessage: z.string().nullish(),
+  lastMessageAt: z.string().nullish(),
   createdAt: z.string(),
   updatedAt: z.string(),
   createdBy: UuidSchema,

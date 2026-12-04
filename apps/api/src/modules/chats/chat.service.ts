@@ -13,23 +13,32 @@ export interface ChatService {
   ensureParticipant(chatId: bigint, userId: string): Promise<void>;
   ensureBothParticipants(chatId: bigint, firstUserId: string, secondUserId: string): Promise<void>;
   findChatParticipants(chatId: bigint): Promise<ChatParticipant[]>;
-  onNewDirectMessage(chatId: bigint, senderId: string, text: string): Promise<ChatWithParticipants>;
+
+  // ---- Direct-чаты: отправка сообщения (две фазы) ----
+  prepareDirectMessage(
+    chatId: bigint,
+    senderId: string
+  ): Promise<{
+    chat: ChatWithParticipants;
+    sender: ChatParticipant;
+    receiver: ChatParticipant;
+  }>;
+  applyDirectMessage(
+    chat: ChatWithParticipants,
+    receiverId: string,
+    lastMessage: string,
+    lastMessageAt: Date
+  ): Promise<ChatWithParticipants>;
+
   onDeleteMessages(
     chatId: bigint,
     senderId: string,
     lastMessage: string,
+    lastMessageAt: Date | null,
     amount: number
   ): Promise<ChatWithParticipants>;
-  markChatAsRead(
-    chatId: bigint,
-    userId: string,
-    lastReadMessageId: bigint
-  ): Promise<ChatParticipant>;
-  incrementUnreadForParticipant(chatId: bigint, userId: string): Promise<void>;
-  decrementUnreadForParticipant(chatId: bigint, userId: string): Promise<void>;
-  resetUnreadForParticipant(chatId: bigint, userId: string): Promise<void>;
-  updateLastMessage(chatId: bigint, messageText: string): Promise<Chat>;
-
+  onMessageRead(chatId: bigint, userId: string): Promise<void>;
+  onChatRead(chatId: bigint, userId: string): Promise<void>;
   updateChatSettings(
     chatId: bigint,
     userId: string,
@@ -140,93 +149,89 @@ export const createChatService = (chatRepo: ChatRepository): ChatService => {
       return chatRepo.findAllByChatId(chatId);
     },
 
-    // MARK: onNewDirectMessage
-    async onNewDirectMessage(
+    // MARK: prepareDirectMessage
+    async prepareDirectMessage(
+      chatId: bigint,
+      senderId: string
+    ): Promise<{
+      chat: ChatWithParticipants;
+      sender: ChatParticipant;
+      receiver: ChatParticipant;
+    }> {
+      const chat = await chatRepo.findById(chatId);
+      if (!chat) throw new NotFoundError('Chat', chatId.toString());
+      if (chat.type !== 'DIRECT') throw new ForbiddenError('Not a direct chat');
+
+      const sender = chat.participants.find(p => p.userId === senderId && !p.isDeleted);
+      if (!sender) throw new ForbiddenError('Forbidden');
+
+      const receiver = chat.participants.find(p => p.userId !== senderId && !p.isDeleted);
+      if (!receiver) throw new NotFoundError('Receiver', chatId.toString());
+
+      return { chat, sender, receiver };
+    },
+
+    // MARK: applyDirectMessage
+    async applyDirectMessage(
+      chat: ChatWithParticipants,
+      receiverId: string,
+      lastMessage: string,
+      lastMessageAt: Date
+    ): Promise<ChatWithParticipants> {
+      // UPDATE chats.lastMessage → свежий Chat (в т.ч. updatedAt)
+      const updatedChat = await chatRepo.updateLastMessage(chat.id, lastMessage, lastMessageAt);
+      if (!updatedChat) {
+        throw new NotFoundError('Chat', chat.id.toString());
+      }
+
+      // UPDATE participants: +1 unread, isChatEmpty=false → свежий ChatParticipant
+      const updatedReceiver = await chatRepo.onMessageReceived(chat.id, receiverId);
+      if (!updatedReceiver) {
+        throw new NotFoundError('ChatParticipant', `${chat.id}:${receiverId}`);
+      }
+
+      // Патчим participants в памяти: только receiver изменился.
+      //    Остальные участники не трогали — берём из подготовленного чата.
+      const participants = chat.participants.map(p =>
+        p.userId === receiverId ? updatedReceiver : p
+      );
+
+      return { ...updatedChat, participants };
+    },
+
+    // MARK: onDeleteMessages
+    async onDeleteMessages(
       chatId: bigint,
       senderId: string,
-      text: string
-    ): Promise<ChatWithParticipants> {
-      const participants = await chatRepo.findAllByChatId(chatId);
-
-      const sender = participants.find(p => p.userId === senderId);
-      if (!sender) {
-        throw new ForbiddenError('Forbidden');
-      }
-
-      const receiver = participants.find(p => p.userId !== senderId);
-      if (!receiver) {
-        throw new NotFoundError('Receiver', chatId.toString());
-      }
-
-      await Promise.all([
-        chatRepo.updateLastMessage(chatId, text),
-        chatRepo.incrementUnreadForParticipant(chatId, receiver.userId),
-      ]);
-
-      const updatedChat = await chatRepo.findById(chatId);
-      if (!updatedChat) {
-        throw new NotFoundError('Chat', chatId.toString());
-      }
-
-      return updatedChat;
-    },
-
-    async onDeleteMessages(
-      chatId,
-      senderId,
-      lastMessage,
+      lastMessage: string,
+      lastMessageAt: Date | null,
       amount: number
     ): Promise<ChatWithParticipants> {
-      const participants = await chatRepo.findAllByChatId(chatId);
-      const receiver = participants.find(p => p.userId !== senderId);
-      if (!receiver) {
-        throw new Error('Participant is empty');
-      }
+      const chat = await chatRepo.findById(chatId);
+      if (!chat) throw new NotFoundError('Chat', chatId.toString());
+      if (chat.type !== 'DIRECT') throw new ForbiddenError('Not a direct chat');
 
-      await chatRepo.updateLastMessage(chatId, lastMessage);
-      await chatRepo.decreaseUnreadCountForParticipant(chatId, receiver.userId, amount);
+      const sender = chat.participants.find(p => p.userId === senderId && !p.isDeleted);
+      if (!sender) throw new ForbiddenError('Forbidden');
 
-      const updatedChat = await chatRepo.findById(chatId);
-      if (!updatedChat) {
-        throw new NotFoundError('Chat', chatId.toString());
-      }
-      return updatedChat;
-    },
+      const receiver = chat.participants.find(p => p.userId !== senderId && !p.isDeleted);
+      if (!receiver) throw new NotFoundError('Receiver', chatId.toString());
 
-    // MARK: markChatAsRead
-    async markChatAsRead(
-      chatId: bigint,
-      userId: string,
-      lastReadMessageId: bigint
-    ): Promise<ChatParticipant> {
-      const updated = await chatRepo.markAsRead(chatId, userId, lastReadMessageId);
-      if (!updated) {
-        throw new NotFoundError('ChatParticipant', `${chatId}:${userId}`);
-      }
+      await chatRepo.updateLastMessage(chatId, lastMessage, lastMessageAt);
+      await chatRepo.changeUnreadCount(chatId, receiver.userId, -amount);
 
+      const updated = await chatRepo.findById(chatId);
+      if (!updated) throw new NotFoundError('Chat', chatId.toString());
       return updated;
     },
 
-    // MARK: unreadCount
-    async incrementUnreadForParticipant(chatId, userId) {
-      return chatRepo.incrementUnreadForParticipant(chatId, userId);
+    // MARK: chat or message read
+    async onMessageRead(chatId, userId): Promise<void> {
+      return chatRepo.changeUnreadCount(chatId, userId, -1);
     },
 
-    async decrementUnreadForParticipant(chatId, userId) {
-      return chatRepo.decrementUnreadForParticipant(chatId, userId);
-    },
-
-    async resetUnreadForParticipant(chatId, userId) {
-      return chatRepo.resetUnreadForParticipant(chatId, userId);
-    },
-
-    // MARK: updateLastMessage
-    async updateLastMessage(chatId, messageText) {
-      const updateChat = await chatRepo.updateLastMessage(chatId, messageText);
-      if (!updateChat) {
-        throw new NotFoundError('Chat', chatId.toString());
-      }
-      return updateChat;
+    async onChatRead(chatId, userId): Promise<void> {
+      return chatRepo.resetUnread(chatId, userId);
     },
 
     // MARK: updateChatSettings

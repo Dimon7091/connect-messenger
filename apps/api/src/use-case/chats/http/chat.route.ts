@@ -10,11 +10,18 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import z from 'zod';
 import { createGetUserChatsUseCase } from './get-user-chats.use-case.js';
 import { createGetChatHistoryUseCase } from './get-chat-history.use-case.js';
-import { createGetOrCreateUseCase } from './create-or-get-chat.use-case.js';
+import { createGetOrCreateChatUseCase } from './get-or-create-chat.use-case.js';
+import { createDrizzleTransactionRunner } from '../../../infra/transaction-runner.js';
 
-export const chatsRoutes: FastifyPluginAsync = async app => {
+export const chatRoutes: FastifyPluginAsync = async app => {
   // Инициализируем нужные Use Cases, передавая зависимости из Fastify
-  const getOrCreateChatUseCase = createGetOrCreateUseCase({ chatService: app.chatService });
+  const getOrCreateChatTx = createDrizzleTransactionRunner({
+    db: app.db,
+    scope: tx => ({
+      chatService: app.chatService.withExecutor(tx),
+    }),
+  });
+  const getOrCreateChatUseCase = createGetOrCreateChatUseCase({ tx: getOrCreateChatTx });
   const getUserChatsUseCase = createGetUserChatsUseCase({ chatService: app.chatService });
   const getChatHistoryUseCase = createGetChatHistoryUseCase({
     messageService: app.messageService,
@@ -39,7 +46,7 @@ export const chatsRoutes: FastifyPluginAsync = async app => {
       },
       async (request, reply) => {
         const userId = request.user.sub;
-        const response = await getOrCreateChatUseCase.getChat(userId, request.body.companionId);
+        const response = await getOrCreateChatUseCase.execute(userId, request.body.companionId);
         return reply.code(201).send(response);
       }
     );
@@ -54,7 +61,7 @@ export const chatsRoutes: FastifyPluginAsync = async app => {
       },
       async (request, reply) => {
         const userId = request.user.sub;
-        const response = await getUserChatsUseCase.getChats(userId);
+        const response = await getUserChatsUseCase.execute(userId);
         return reply.code(200).send(response);
       }
     );
@@ -77,7 +84,7 @@ export const chatsRoutes: FastifyPluginAsync = async app => {
         const { limit } = request.query;
         const { beforeTimestamp } = request.query;
 
-        const response = await getChatHistoryUseCase.getChatHistory(
+        const response = await getChatHistoryUseCase.execute(
           chatId,
           userId,
           limit,

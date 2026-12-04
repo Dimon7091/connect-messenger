@@ -21,7 +21,7 @@ export const WsEventTypeSchema = z.enum([
   'message_sent',
   'message_delivered',
   'message_read',
-  'all_messages_read',
+  'chat_messages_read',
   'messages_delete',
   'messages_deleted',
   'chat_history_cleared', // ← добавлено: клиент обрабатывает это событие
@@ -80,7 +80,7 @@ export const IncomingWsEventSchema = z.discriminatedUnion('type', [
   createWsEventSchema('message_sent', SendMessageRequestSchema),
   createWsEventSchema('message_delivered', MarkMessageAsDeliveredRequestSchema),
   createWsEventSchema('message_read', MarkMessageAsReadRequestSchema),
-  createWsEventSchema('all_messages_read', AllMessagesReadRequestSchema),
+  createWsEventSchema('chat_messages_read', AllMessagesReadRequestSchema),
   createWsEventSchema('messages_delete', MessagesDeletedRequestSchema),
   createWsEventSchema('typing_start', TypingRequestSchema),
   createWsEventSchema('typing_stop', TypingRequestSchema),
@@ -97,7 +97,7 @@ export const OutgoingWsSchemas = {
   message_delivered: createWsEventSchema('message_delivered', MessageDeliveredResponseSchema),
   message_read: createWsEventSchema('message_read', MessageReadResponseSchema),
   messages_deleted: createWsEventSchema('messages_deleted', MessagesDeletedResponseSchema),
-  all_messages_read: createWsEventSchema('all_messages_read', AllMessagesReadResponseSchema),
+  all_messages_read: createWsEventSchema('chat_messages_read', AllMessagesReadResponseSchema),
   message_deleted: createWsEventSchema('messages_deleted', MessagesDeletedResponseSchema),
   chat_history_cleared: createWsEventSchema(
     'chat_history_cleared',

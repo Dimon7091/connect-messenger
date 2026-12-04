@@ -1,9 +1,7 @@
 import {
   eq,
   and,
-  ne,
   sql,
-  type DbInstance,
   schema,
   type Chat,
   type NewChat,
@@ -19,30 +17,48 @@ const chatParticipantsTable = schema.chatParticipantsTable;
 
 type DbOrTx = DbExecutor;
 
+// MARK: byChatAndUser
+// Единый WHERE для всех операций над одним участником одного чата.
+const byChatAndUser = (chatId: bigint, userId: string) =>
+  and(eq(chatParticipantsTable.chatId, chatId), eq(chatParticipantsTable.userId, userId));
+
 export interface ChatRepository {
   // MARK: withExecutor
   // Возвращает новый репозиторий, чьи запросы пойдут через переданный executor (tx).
   withExecutor(executor: DbOrTx): ChatRepository;
+
   // ---- Чаты (всегда возвращают с участниками) ----
   findById(id: bigint): Promise<ChatWithParticipants | undefined>;
   findByDirectKey(directKey: string): Promise<ChatWithParticipants | undefined>;
   findUserChats(userId: string): Promise<ChatWithParticipants[]>;
-  create(data: NewChat): Promise<Chat>;
   createDirectIfNotExists(data: NewChat): Promise<Chat | undefined>;
-  updateLastMessage(chatId: bigint, lastMessage: string): Promise<Chat | undefined>;
+  updateLastMessage(
+    chatId: bigint,
+    lastMessage: string,
+    lastMessageAt: Date | null
+  ): Promise<Chat | undefined>;
   deleteById(id: bigint): Promise<boolean>;
 
-  // ---- Участники ----
+  // ---- Участники: чтение ----
   findByChatAndUser(chatId: bigint, userId: string): Promise<ChatParticipant | undefined>;
   findAllByChatId(chatId: bigint): Promise<ChatParticipant[]>;
   findActiveByUserId(userId: string): Promise<ChatParticipant[]>;
-  addParticipants(data: NewChatParticipant[]): Promise<ChatParticipant[]>;
   exists(chatId: bigint, userId: string): Promise<boolean>;
   existsBoth(chatId: bigint, firstUserId: string, secondUserId: string): Promise<boolean>;
-  incrementUnreadForParticipant(chatId: bigint, userId: string): Promise<void>;
-  decrementUnreadForParticipant(chatId: bigint, userId: string): Promise<void>;
-  decreaseUnreadCountForParticipant(chatId: bigint, userId: string, amount: number): Promise<void>;
-  resetUnreadForParticipant(chatId: bigint, userId: string): Promise<void>;
+
+  // ---- Участники: мутации ----
+  addParticipants(data: NewChatParticipant[]): Promise<ChatParticipant[]>;
+
+  // MARK: unread
+  // Новое входящее сообщение: +1 unread и снятие флага isChatEmpty.
+  // Отдельный метод, потому что несёт побочный эффект помимо unreadCount.
+  onMessageReceived(chatId: bigint, userId: string): Promise<ChatParticipant | undefined>;
+  // Относительное изменение unreadCount (атомарно, с клэмпом в 0).
+  // Для -1, -N, +N. Для абсолютного сброса — resetUnread.
+  changeUnreadCount(chatId: bigint, userId: string, delta: number): Promise<void>;
+  // Абсолютный сброс счётчика (= 0). Не сворачивается в changeUnreadCount.
+  resetUnread(chatId: bigint, userId: string): Promise<void>;
+
   markAsRead(
     chatId: bigint,
     userId: string,
@@ -64,15 +80,14 @@ export const createChatRepository = (getDb: () => DbOrTx): ChatRepository => ({
   withExecutor(executor: DbOrTx): ChatRepository {
     return createChatRepository(() => executor);
   },
+
   // ========== ЧАТЫ ==========
 
   // MARK: findById
   async findById(id: bigint): Promise<ChatWithParticipants | undefined> {
     return getDb().query.chatsTable.findFirst({
       where: eq(chatsTable.id, id),
-      with: {
-        participants: true,
-      },
+      with: { participants: true },
     });
   },
 
@@ -80,9 +95,7 @@ export const createChatRepository = (getDb: () => DbOrTx): ChatRepository => ({
   async findByDirectKey(directKey: string): Promise<ChatWithParticipants | undefined> {
     return getDb().query.chatsTable.findFirst({
       where: eq(chatsTable.directKey, directKey),
-      with: {
-        participants: true,
-      },
+      with: { participants: true },
     });
   },
 
@@ -99,21 +112,12 @@ export const createChatRepository = (getDb: () => DbOrTx): ChatRepository => ({
 
     return db.query.chatsTable.findMany({
       where: inArray(chatsTable.id, userChatIdsSubquery),
-      with: {
-        participants: true,
-      },
+      with: { participants: true },
     });
   },
 
-  // MARK: create
-  async create(data: NewChat): Promise<Chat> {
-    const [created] = await getDb().insert(chatsTable).values(data).returning();
-    if (!created) throw new Error('INSERT did not return a chat row');
-    return created;
-  },
-
   // MARK: createDirectIfNotExists
-  async createDirectIfNotExists(data: NewChat) {
+  async createDirectIfNotExists(data: NewChat): Promise<Chat | undefined> {
     const [created] = await getDb()
       .insert(chatsTable)
       .values(data)
@@ -123,10 +127,14 @@ export const createChatRepository = (getDb: () => DbOrTx): ChatRepository => ({
   },
 
   // MARK: updateLastMessage
-  async updateLastMessage(chatId: bigint, lastMessage: string) {
+  async updateLastMessage(
+    chatId: bigint,
+    lastMessage: string,
+    lastMessageAt: Date | null
+  ): Promise<Chat | undefined> {
     const [updated] = await getDb()
       .update(chatsTable)
-      .set({ lastMessage })
+      .set({ lastMessage, lastMessageAt })
       .where(eq(chatsTable.id, chatId))
       .returning();
     return updated;
@@ -141,22 +149,20 @@ export const createChatRepository = (getDb: () => DbOrTx): ChatRepository => ({
     return Boolean(deleted);
   },
 
-  // ========== УЧАСТНИКИ ==========
+  // ========== УЧАСТНИКИ: ЧТЕНИЕ ==========
 
   // MARK: findByChatAndUser
-  async findByChatAndUser(chatId: bigint, userId: string) {
+  async findByChatAndUser(chatId: bigint, userId: string): Promise<ChatParticipant | undefined> {
     const [participant] = await getDb()
       .select()
       .from(chatParticipantsTable)
-      .where(
-        and(eq(chatParticipantsTable.chatId, chatId), eq(chatParticipantsTable.userId, userId))
-      )
+      .where(byChatAndUser(chatId, userId))
       .limit(1);
     return participant;
   },
 
   // MARK: findAllByChatId
-  async findAllByChatId(chatId: bigint) {
+  async findAllByChatId(chatId: bigint): Promise<ChatParticipant[]> {
     return getDb()
       .select()
       .from(chatParticipantsTable)
@@ -164,7 +170,7 @@ export const createChatRepository = (getDb: () => DbOrTx): ChatRepository => ({
   },
 
   // MARK: findActiveByUserId
-  async findActiveByUserId(userId: string) {
+  async findActiveByUserId(userId: string): Promise<ChatParticipant[]> {
     return getDb()
       .select()
       .from(chatParticipantsTable)
@@ -173,91 +179,92 @@ export const createChatRepository = (getDb: () => DbOrTx): ChatRepository => ({
       );
   },
 
-  // MARK: addParticipants
-  async addParticipants(data: NewChatParticipant[]) {
-    if (data.length === 0) return [];
-    return getDb().insert(chatParticipantsTable).values(data).onConflictDoNothing().returning();
-  },
-
   // MARK: exists
-  async exists(chatId: bigint, userId: string) {
+  async exists(chatId: bigint, userId: string): Promise<boolean> {
     const [row] = await getDb()
       .select({ chatId: chatParticipantsTable.chatId })
       .from(chatParticipantsTable)
-      .where(
-        and(eq(chatParticipantsTable.chatId, chatId), eq(chatParticipantsTable.userId, userId))
-      )
+      .where(byChatAndUser(chatId, userId))
       .limit(1);
     return Boolean(row);
   },
 
   // MARK: existsBoth
   async existsBoth(chatId: bigint, firstUserId: string, secondUserId: string): Promise<boolean> {
-    if (firstUserId === secondUserId) {
-      return this.exists(chatId, firstUserId);
-    }
+    // Для одного и того же id — достаточно проверить одного участника.
+    // Для двух — count должен совпасть с количеством уникальных id.
+    const ids = firstUserId === secondUserId ? [firstUserId] : [firstUserId, secondUserId];
 
-    const [row] = await getDb()
-      .select({ count: sql<number>`count(*)::int` })
+    const rows = await getDb()
+      .select({ userId: chatParticipantsTable.userId })
       .from(chatParticipantsTable)
       .where(
-        and(
-          eq(chatParticipantsTable.chatId, chatId),
-          inArray(chatParticipantsTable.userId, [firstUserId, secondUserId])
-        )
+        and(eq(chatParticipantsTable.chatId, chatId), inArray(chatParticipantsTable.userId, ids))
       );
 
-    return (row?.count ?? 0) === 2;
+    return rows.length === ids.length;
   },
 
-  // MARK: Unread
-  async incrementUnreadForParticipant(chatId: bigint, userId: string) {
-    await getDb()
+  // ========== УЧАСТНИКИ: МУТАЦИИ ==========
+
+  // MARK: addParticipants
+  async addParticipants(data: NewChatParticipant[]): Promise<ChatParticipant[]> {
+    if (data.length === 0) return [];
+    return getDb().insert(chatParticipantsTable).values(data).onConflictDoNothing().returning();
+  },
+
+  // MARK: onMessageReceived
+  // Новое входящее сообщение в чат для конкретного участника.
+  // Побочный эффект: isChatEmpty = false.
+  // Возвращает обновлённую строку, чтобы вызывающий код мог собрать
+  // ChatWithParticipants без повторного findById.
+  async onMessageReceived(chatId: bigint, userId: string): Promise<ChatParticipant | undefined> {
+    const [updated] = await getDb()
       .update(chatParticipantsTable)
       .set({
         unreadCount: sql`${chatParticipantsTable.unreadCount} + 1`,
         isChatEmpty: false,
       })
-      .where(
-        and(eq(chatParticipantsTable.chatId, chatId), eq(chatParticipantsTable.userId, userId))
-      );
+      .where(byChatAndUser(chatId, userId))
+      .returning();
+    return updated;
   },
 
-  async decrementUnreadForParticipant(chatId, userId) {
+  // MARK: changeUnreadCount
+  // Относительное изменение unreadCount: +N / -N.
+  // Атомарно на уровне строки, с клэмпом в 0 для отрицательных значений.
+  async changeUnreadCount(chatId: bigint, userId: string, delta: number): Promise<void> {
+    if (!Number.isInteger(delta)) {
+      throw new Error(`unreadCount delta must be an integer, got ${delta}`);
+    }
+    if (delta === 0) return;
+
     await getDb()
       .update(chatParticipantsTable)
       .set({
-        unreadCount: sql`GREATEST(${chatParticipantsTable.unreadCount} - 1, 0)`,
+        unreadCount: sql`GREATEST(${chatParticipantsTable.unreadCount} + ${delta}, 0)`,
       })
-      .where(
-        and(eq(chatParticipantsTable.chatId, chatId), eq(chatParticipantsTable.userId, userId))
-      );
+      .where(byChatAndUser(chatId, userId));
   },
 
-  async resetUnreadForParticipant(chatId, userId) {
+  // MARK: resetUnread
+  // Абсолютный сброс счётчика. Не сворачивается в changeUnreadCount:
+  // это присваивание (= 0), а не относительное изменение.
+  async resetUnread(chatId: bigint, userId: string): Promise<void> {
     await getDb()
       .update(chatParticipantsTable)
-      .set({
-        unreadCount: 0,
-      })
-      .where(
-        and(eq(chatParticipantsTable.chatId, chatId), eq(chatParticipantsTable.userId, userId))
-      );
-  },
-
-  async decreaseUnreadCountForParticipant(chatId, userId, amount) {
-    await getDb()
-      .update(chatParticipantsTable)
-      .set({
-        unreadCount: sql`GREATEST(${chatParticipantsTable.unreadCount} - ${amount}, 0)`,
-      })
-      .where(
-        and(eq(chatParticipantsTable.chatId, chatId), eq(chatParticipantsTable.userId, userId))
-      );
+      .set({ unreadCount: 0 })
+      .where(byChatAndUser(chatId, userId));
   },
 
   // MARK: markAsRead
-  async markAsRead(chatId: bigint, userId: string, lastReadMessageId: bigint) {
+  // Отметка «прочитано до сообщения X». Отдельно от resetUnread:
+  // пишет lastReadMessageId/lastReadAt и возвращает обновлённую строку.
+  async markAsRead(
+    chatId: bigint,
+    userId: string,
+    lastReadMessageId: bigint
+  ): Promise<ChatParticipant | undefined> {
     const [updated] = await getDb()
       .update(chatParticipantsTable)
       .set({
@@ -265,9 +272,7 @@ export const createChatRepository = (getDb: () => DbOrTx): ChatRepository => ({
         lastReadMessageId,
         lastReadAt: new Date(),
       })
-      .where(
-        and(eq(chatParticipantsTable.chatId, chatId), eq(chatParticipantsTable.userId, userId))
-      )
+      .where(byChatAndUser(chatId, userId))
       .returning();
     return updated;
   },
@@ -277,19 +282,17 @@ export const createChatRepository = (getDb: () => DbOrTx): ChatRepository => ({
     chatId: bigint,
     userId: string,
     settings: { isMuted?: boolean; pinnedAt?: Date | null }
-  ) {
+  ): Promise<ChatParticipant | undefined> {
     const [updated] = await getDb()
       .update(chatParticipantsTable)
       .set(settings)
-      .where(
-        and(eq(chatParticipantsTable.chatId, chatId), eq(chatParticipantsTable.userId, userId))
-      )
+      .where(byChatAndUser(chatId, userId))
       .returning();
     return updated;
   },
 
   // MARK: softDelete
-  async softDelete(chatId: bigint, userId: string) {
+  async softDelete(chatId: bigint, userId: string): Promise<ChatParticipant | undefined> {
     const [updated] = await getDb()
       .update(chatParticipantsTable)
       .set({
@@ -298,9 +301,7 @@ export const createChatRepository = (getDb: () => DbOrTx): ChatRepository => ({
         unreadCount: 0,
         pinnedAt: null,
       })
-      .where(
-        and(eq(chatParticipantsTable.chatId, chatId), eq(chatParticipantsTable.userId, userId))
-      )
+      .where(byChatAndUser(chatId, userId))
       .returning();
     return updated;
   },

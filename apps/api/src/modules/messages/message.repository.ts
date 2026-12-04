@@ -40,17 +40,14 @@ export interface MessageRepository {
   updateText(id: bigint, text: string): Promise<Message | undefined>;
 
   // --- Явные переходы статуса (SENT → DELIVERED → READ) ---
-  markAsSent(id: bigint, senderId: string): Promise<Message | undefined>;
-  markAsDelivered(id: bigint, receiverId: string): Promise<Message | undefined>;
-  markAsRead(id: bigint, receiverId: string): Promise<Message | undefined>;
-
-  // --- Generic (оставлен для обратной совместимости) ---
-  updateStatus(id: bigint, userId: string, status: MessageStatus): Promise<Message | undefined>;
+  markAsSent(id: bigint, userId: string): Promise<Message | undefined>;
+  markAsDelivered(id: bigint, userId: string): Promise<Message | undefined>;
+  markAsRead(id: bigint, userId: string): Promise<Message | undefined>;
 
   markAllChatMessagesAsRead(chatId: bigint, userId: string): Promise<void>;
   softDeleteForUser(id: bigint, userId: string): Promise<boolean>;
   deleteById(id: bigint): Promise<boolean>;
-  deleteByIdsInChat(chatId: bigint, senderId: string, ids: bigint[]): Promise<bigint[] | undefined>;
+  deleteByIdsInChat(chatId: bigint, userId: string, ids: bigint[]): Promise<bigint[] | undefined>;
 }
 
 export const createMessageRepository = (getDb: () => DbOrTx): MessageRepository => ({
@@ -158,14 +155,14 @@ export const createMessageRepository = (getDb: () => DbOrTx): MessageRepository 
    * - Не понижает статус: если уже DELIVERED/READ, ничего не делает.
    * - Допустимый переход: PENDING/FAILED → SENT (при retry).
    */
-  async markAsSent(id: bigint, senderId: string): Promise<Message | undefined> {
+  async markAsSent(id: bigint, userId: string): Promise<Message | undefined> {
     const [updated] = await getDb()
       .update(messagesTable)
       .set({ status: 'SENT' })
       .where(
         and(
           eq(messagesTable.id, id),
-          eq(messagesTable.senderId, senderId),
+          eq(messagesTable.senderId, userId),
           ne(messagesTable.status, 'SENT'),
           ne(messagesTable.status, 'DELIVERED'),
           ne(messagesTable.status, 'READ')
@@ -184,14 +181,14 @@ export const createMessageRepository = (getDb: () => DbOrTx): MessageRepository 
    * - Не понижает статус: если уже READ, ничего не делает.
    * - Допустимый переход: SENT/FAILED → DELIVERED.
    */
-  async markAsDelivered(id: bigint, receiverId: string): Promise<Message | undefined> {
+  async markAsDelivered(id: bigint, userId: string): Promise<Message | undefined> {
     const [updated] = await getDb()
       .update(messagesTable)
       .set({ status: 'DELIVERED' })
       .where(
         and(
           eq(messagesTable.id, id),
-          eq(messagesTable.receiverId, receiverId),
+          eq(messagesTable.receiverId, userId),
           ne(messagesTable.status, 'DELIVERED'),
           ne(messagesTable.status, 'READ')
         )
@@ -208,8 +205,8 @@ export const createMessageRepository = (getDb: () => DbOrTx): MessageRepository 
    * - Проверяет, что действие выполняет именно получатель.
    * - Идемпотентно: если userId уже в `read_by`, UPDATE не выполняется.
    */
-  async markAsRead(id: bigint, receiverId: string): Promise<Message | undefined> {
-    const userJsonArray = JSON.stringify([receiverId]);
+  async markAsRead(id: bigint, userId: string): Promise<Message | undefined> {
+    const userJsonArray = JSON.stringify([userId]);
 
     const [updated] = await getDb()
       .update(messagesTable)
@@ -220,40 +217,11 @@ export const createMessageRepository = (getDb: () => DbOrTx): MessageRepository 
       .where(
         and(
           eq(messagesTable.id, id),
-          eq(messagesTable.receiverId, receiverId),
+          eq(messagesTable.receiverId, userId),
           inArray(messagesTable.status, ['SENT', 'DELIVERED']),
           sql`NOT (COALESCE(${messagesTable.readBy}, '[]'::jsonb) @> ${userJsonArray}::jsonb)`
         )
       )
-      .returning();
-
-    return updated;
-  },
-
-  // MARK: updateStatus
-  /**
-   * @deprecated Предпочитайте markAsSent / markAsDelivered / markAsRead.
-   * Оставлен как нижнеуровневый generic для edge-кейсов (например, FAILED).
-   */
-  async updateStatus(
-    id: bigint,
-    userId: string,
-    status: MessageStatus
-  ): Promise<Message | undefined> {
-    const conditions = [
-      eq(messagesTable.id, id),
-      or(eq(messagesTable.receiverId, userId), eq(messagesTable.senderId, userId)),
-      ne(messagesTable.status, status),
-    ];
-
-    if (status === 'DELIVERED') {
-      conditions.push(ne(messagesTable.status, 'READ'));
-    }
-
-    const [updated] = await getDb()
-      .update(messagesTable)
-      .set({ status })
-      .where(and(...conditions))
       .returning();
 
     return updated;
@@ -272,7 +240,7 @@ export const createMessageRepository = (getDb: () => DbOrTx): MessageRepository 
       .where(
         and(
           eq(messagesTable.chatId, chatId),
-          or(eq(messagesTable.receiverId, userId), eq(messagesTable.senderId, userId)),
+          or(eq(messagesTable.receiverId, userId)),
           sql`${messagesTable.senderId} != ${userId}`,
           sql`NOT (COALESCE(${messagesTable.readBy}, '[]'::jsonb) @> ${userJsonArray}::jsonb)`
         )
@@ -310,7 +278,7 @@ export const createMessageRepository = (getDb: () => DbOrTx): MessageRepository 
   // MARK: deleteByIdsInChat
   async deleteByIdsInChat(
     chatId: bigint,
-    senderId: string,
+    userId: string,
     ids: bigint[]
   ): Promise<bigint[] | undefined> {
     if (ids.length === 0) return undefined;
@@ -320,7 +288,7 @@ export const createMessageRepository = (getDb: () => DbOrTx): MessageRepository 
       .where(
         and(
           eq(messagesTable.chatId, chatId),
-          eq(messagesTable.senderId, senderId),
+          eq(messagesTable.senderId, userId),
           inArray(messagesTable.id, ids)
         )
       )

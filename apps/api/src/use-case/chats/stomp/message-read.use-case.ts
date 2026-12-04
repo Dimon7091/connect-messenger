@@ -10,7 +10,7 @@ export function createMessageReadUseCase(deps: {
     async execute(messageId: bigint, receiverId: string): Promise<Message | undefined> {
       const message = await deps.messageService.markAsRead(messageId, receiverId);
       if (message) {
-        await deps.chatService.decrementUnreadForParticipant(message?.chatId, receiverId);
+        await deps.chatService.onMessageRead(message?.chatId, receiverId);
       }
       return message;
     },

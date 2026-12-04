@@ -10,19 +10,19 @@ import jwtPlugin from './plugins/jwt.js';
 import { errorHandlerPlugin } from './plugins/errorHandler.js';
 import { runMigrations, type DbInstance, type DbOptions } from '@messenger/database';
 import fastifyRateLimit from '@fastify/rate-limit';
-import { usersRoutes } from './use-case/users/users.routes.js';
+import { userRoutes } from './use-case/users/user.route.js';
 import { authRoutes } from './use-case/auth/auth.routes.js';
 import { hashPlugin } from './plugins/hash.plugin.js';
-import { usersPlugin } from './modules/users/users.plugin.js';
-import { invitePlugin } from './modules/invite/invite.plugin.js';
-import { invitationRouters } from './use-case/invite/invitation.routes.js';
+import { userPlugin } from './modules/users/user.plugin.js';
+import { invitePlugin } from './modules/invites/invite.plugin.js';
+import { invitationRoutes } from './use-case/invite/invitation.route.js';
 import { seedAdminPlugin } from './modules/users/seedAdmin.plugin.js';
 import { seedTestUsersPlugin } from './modules/users/seedTestUsers.plugin.js';
 import { chatPlugin } from './modules/chats/chat.plugin.js';
-import { chatsRoutes } from './use-case/chats/http/chats.routes.js';
-import { messagePlugin } from './modules/messages/messages.plugin.js';
+import { chatRoutes } from './use-case/chats/http/chat.route.js';
+import { messagePlugin } from './modules/messages/message.plugin.js';
 import stompPlugin from './plugins/stompPlugin.js';
-import { stompChatRouter } from './use-case/chats/stomp/stomp-chats.router.js';
+import { stompChatRoutes } from './use-case/chats/stomp/stomp-chat.route.js';
 
 export interface AppOptions {
   logger?: boolean | object;
@@ -96,7 +96,7 @@ export async function buildApp(options: AppOptions = {}) {
   await app.register(hashPlugin);
 
   // Модули
-  await app.register(usersPlugin);
+  await app.register(userPlugin);
   await app.register(invitePlugin);
   await app.register(chatPlugin);
   await app.register(messagePlugin);
@@ -107,10 +107,9 @@ export async function buildApp(options: AppOptions = {}) {
     await app.register(seedTestUsersPlugin);
   }
 
-  await app.register(stompPlugin);
-
   // Регистрируем STOMP роутер для обработки входящих событий
-  await app.register(stompChatRouter);
+  await app.register(stompPlugin);
+  await app.register(stompChatRoutes);
 
   await app.get('/health', async () => {
     return { status: 'ok', timeStamp: new Date().toISOString() };
@@ -118,9 +117,9 @@ export async function buildApp(options: AppOptions = {}) {
 
   // Роуты
   await app.register(authRoutes, { prefix: '/api/v1/auth' });
-  await app.register(usersRoutes, { prefix: '/api/v1/users' });
-  await app.register(invitationRouters, { prefix: '/api/v1/invitations' });
-  await app.register(chatsRoutes, { prefix: '/api/v1/chats' });
+  await app.register(userRoutes, { prefix: '/api/v1/users' });
+  await app.register(invitationRoutes, { prefix: '/api/v1/invitations' });
+  await app.register(chatRoutes, { prefix: '/api/v1/chats' });
 
   return app;
 }

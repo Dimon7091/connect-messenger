@@ -1,9 +1,8 @@
 import type { FastifyInstance } from 'fastify';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { closeTestApp, createTestApp } from '../../../types/setup.js';
+import { closeTestApp, createTestApp } from '../../../test/setup.js';
 import { createUserInDb, signFakeJwt } from '../../../test/factories.js';
 import { resetDb } from '../../../test/helpers.js';
-import { string } from 'zod';
 
 const URL = '/api/v1/users/batch';
 

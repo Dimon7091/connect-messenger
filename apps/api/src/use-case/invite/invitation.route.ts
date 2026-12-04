@@ -5,7 +5,7 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { createGetActiveCountInvitationUseCase } from './get-active-invitations.use-case.js';
 import { createDeleteInvitationsUseCase } from './delete-invitations.use-case.js';
 
-export const invitationRouters: FastifyPluginAsync = async app => {
+export const invitationRoutes: FastifyPluginAsync = async app => {
   // Инициализируем нужные Use Cases, передавая зависимости из Fastify
   const createInvitationUseCase = createCreateInvitationUseCase({
     inviteService: app.inviteService,
@@ -36,7 +36,7 @@ export const invitationRouters: FastifyPluginAsync = async app => {
         },
       },
       async (request, reply) => {
-        const response = await createInvitationUseCase.createInvitation();
+        const response = await createInvitationUseCase.execute();
         return reply.code(201).send(response);
       }
     );
@@ -50,14 +50,14 @@ export const invitationRouters: FastifyPluginAsync = async app => {
         },
       },
       async (request, reply) => {
-        const response = await getActiveCountInvitationsUseCase.getActiveCount();
+        const response = await getActiveCountInvitationsUseCase.execute();
         return reply.code(200).send(response);
       }
     );
 
     // DELETE удаление всех приглашений
     typedRoute.delete('/', async (request, reply) => {
-      await deleteInvitationsUseCase.deleteAll();
+      await deleteInvitationsUseCase.execute();
       return reply.code(204).send();
     });
   });

@@ -7,7 +7,7 @@ export interface GetUserUseCase {
 
 export function createGetUsersStatisticUseCase(deps: { userService: UserService }) {
   return {
-    async getUsersStatistic(): Promise<UsersStatisticResponse> {
+    async execute(): Promise<UsersStatisticResponse> {
       const total = await deps.userService.countAllUsers();
       // ==============================================
       // TODO: Временная заглушка для онлайн статистики

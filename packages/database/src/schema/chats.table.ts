@@ -12,11 +12,11 @@ export const chatsTable = pgTable('chats', {
   directKey: text('direct_key').unique(),
   type: varchar('type', { length: 20 }).$type<ChatType>().notNull(),
   lastMessage: text('last_message'),
+  lastMessageAt: timestamp('last_message_at', { withTimezone: false, mode: 'date' }),
   createdAt: timestamp('created_at', { withTimezone: false, mode: 'date' }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: false, mode: 'date' })
     .$onUpdate(() => new Date())
-    .notNull()
-    .defaultNow(),
+    .notNull(),
   createdBy: uuid('created_by').notNull(),
 });
 

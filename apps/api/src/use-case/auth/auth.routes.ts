@@ -1,12 +1,31 @@
 import type { FastifyPluginAsync } from 'fastify';
-import { createAuthUseCase } from './auth.use-case.js';
 import { AuthRequestSchema, AuthResponseSchema, CreateUserSchema } from '@messenger/shared-schema';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
+import { createDrizzleTransactionRunner } from '../../infra/transaction-runner.js';
+import { createRegisterUseCase } from './register.use-case.js';
+import { createLoginUseCase } from './login.use-case.js';
 
 export const authRoutes: FastifyPluginAsync = async app => {
-  const authUseCase = createAuthUseCase({
+  const authTx = createDrizzleTransactionRunner({
+    db: app.db,
+    scope: tx => ({
+      userService: app.userService.withExecutor(tx),
+      inviteService: app.inviteService.withExecutor(tx),
+    }),
+  });
+
+  const registerUseCase = createRegisterUseCase({
+    tx: authTx,
     userService: app.userService,
-    inviteService: app.inviteService,
+    jwtTokenService: {
+      generate: payload => app.jwt.sign(payload),
+    },
+    hashService: app.hashService,
+  });
+
+  const loginUseCase = createLoginUseCase({
+    tx: authTx,
+    userService: app.userService,
     jwtTokenService: {
       generate: payload => app.jwt.sign(payload),
     },
@@ -25,7 +44,7 @@ export const authRoutes: FastifyPluginAsync = async app => {
       },
     },
     async (request, reply) => {
-      const response = await authUseCase.register(request.body);
+      const response = await registerUseCase.execute(request.body);
       return reply.code(201).send(response);
     }
   );
@@ -39,7 +58,7 @@ export const authRoutes: FastifyPluginAsync = async app => {
       },
     },
     async (request, reply) => {
-      const response = await authUseCase.login(request.body);
+      const response = await loginUseCase.execute(request.body);
       return reply.code(200).send(response);
     }
   );

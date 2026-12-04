@@ -3,7 +3,6 @@ import type { UserService } from '../../modules/users/index.js';
 import type {
   PaginatedResponse,
   UserAdminResponse,
-  UserPrivateResponse,
   UsersOffsetPaginationQuery,
 } from '@messenger/shared-schema';
 
@@ -11,7 +10,7 @@ export interface GetUserUseCase {
   userService: UserService;
 }
 
-export function createGetUsersUseCase(deps: { userService: UserService }) {
+export function createGetPaginatedUsersUseCase(deps: { userService: UserService }) {
   // ==============================================
   // TODO: временная заглушка для недостающих полей UserAdminResponse
   // ==============================================
@@ -24,13 +23,7 @@ export function createGetUsersUseCase(deps: { userService: UserService }) {
   }
 
   return {
-    async getById(id: string): Promise<UserPrivateResponse> {
-      const user = await deps.userService.getById(id);
-      // TODO: временная заглушка черного списка
-      return { blackListIds: [], ...user };
-    },
-
-    async findPaginatedForAdmin(
+    async execute(
       query: UsersOffsetPaginationQuery
     ): Promise<PaginatedResponse<UserAdminResponse>> {
       const result = await deps.userService.findPaginated(query);

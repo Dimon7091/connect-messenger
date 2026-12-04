@@ -37,10 +37,10 @@ export const MessagesDeletedRequestSchema = z.object({
 
 export const MessagesDeletedResponseSchema = z.object({
   chatId: z.string(),
+  unreadCount: z.number().int(),
   deletedMessagesIds: z.array(z.string()),
-  chatUpdatedAt: z.string(),
-  unreadCount: z.number().int().nullish(),
   lastMessage: z.string().nullish(),
+  lastMessageAt: z.string(),
   receiverId: z.string(),
 });
 
@@ -136,7 +136,8 @@ export type SendMessageRequest = z.input<typeof SendMessageRequestSchema>;
 export type SendMessageDto = z.infer<typeof SendMessageRequestSchema>;
 export type MessageReadRequest = z.input<typeof MessageReadRequestSchema>;
 export type MessageReadResponse = z.infer<typeof MessageReadResponseSchema>;
-export type MessagesDeletedRequest = z.infer<typeof MessagesDeletedRequestSchema>;
+export type MessagesDeletedRequest = z.input<typeof MessagesDeletedRequestSchema>;
+export type MessagesDeletedDto = z.infer<typeof MessagesDeletedRequestSchema>;
 export type MessagesDeletedResponse = z.infer<typeof MessagesDeletedResponseSchema>;
 export type AllMessagesReadRequest = z.input<typeof AllMessagesReadRequestSchema>;
 export type AllMessagesReadResponse = z.infer<typeof AllMessagesReadResponseSchema>;
