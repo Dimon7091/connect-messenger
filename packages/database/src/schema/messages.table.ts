@@ -48,7 +48,7 @@ export const messagesTable = pgTable(
     readBy: jsonb('read_by').$type<string[]>().default([]),
   },
   table => [
-    index('idx_messages_chat_timestamp').on(table.chatId, table.timestamp, table.readBy),
+    index('idx_messages_chat_timestamp').on(table.chatId, table.timestamp),
 
     // Дополнительный индекс для сверхбыстрой курсорной пагинации истории по TSID (WHERE chat_id = ? AND id < ?)
     index('idx_messages_chat_id_desc').on(table.chatId, table.id),

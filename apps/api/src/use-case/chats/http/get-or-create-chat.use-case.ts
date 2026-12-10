@@ -1,6 +1,7 @@
 import type { ChatResponse } from '@messenger/shared-schema';
 import type { ChatService } from '../../../modules/chats/chat.service.js';
 import type { TransactionRunner } from '../../../infra/transaction-runner.js';
+import { NotFoundError } from '../../../lib/errors.js';
 
 interface GetOrCreateChatServices {
   chatService: ChatService;

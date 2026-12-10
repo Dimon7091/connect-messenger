@@ -26,6 +26,7 @@ export interface ChatService {
   applyDirectMessage(
     chat: ChatWithParticipants,
     receiverId: string,
+    senderId: string,
     lastMessage: string,
     lastMessageAt: Date
   ): Promise<ChatWithParticipants>;
@@ -37,6 +38,7 @@ export interface ChatService {
     lastMessageAt: Date | null,
     amount: number
   ): Promise<ChatWithParticipants>;
+  onClearChatHistorySelf(chatId: bigint, userId: string, lastMessageId: bigint): Promise<void>;
   onMessageRead(chatId: bigint, userId: string): Promise<void>;
   onChatRead(chatId: bigint, userId: string): Promise<void>;
   updateChatSettings(
@@ -175,6 +177,7 @@ export const createChatService = (chatRepo: ChatRepository): ChatService => {
     async applyDirectMessage(
       chat: ChatWithParticipants,
       receiverId: string,
+      senderId: string,
       lastMessage: string,
       lastMessageAt: Date
     ): Promise<ChatWithParticipants> {
@@ -185,7 +188,7 @@ export const createChatService = (chatRepo: ChatRepository): ChatService => {
       }
 
       // UPDATE participants: +1 unread, isChatEmpty=false → свежий ChatParticipant
-      const updatedReceiver = await chatRepo.onMessageReceived(chat.id, receiverId);
+      const updatedReceiver = await chatRepo.onMessageReceived(chat.id, receiverId, senderId);
       if (!updatedReceiver) {
         throw new NotFoundError('ChatParticipant', `${chat.id}:${receiverId}`);
       }
@@ -223,6 +226,11 @@ export const createChatService = (chatRepo: ChatRepository): ChatService => {
       const updated = await chatRepo.findById(chatId);
       if (!updated) throw new NotFoundError('Chat', chatId.toString());
       return updated;
+    },
+
+    // MARK: onClearChatHistorySelf
+    async onClearChatHistorySelf(chatId, userId, lastMessageId): Promise<void> {
+      return chatRepo.clearHistory(chatId, userId, lastMessageId);
     },
 
     // MARK: chat or message read

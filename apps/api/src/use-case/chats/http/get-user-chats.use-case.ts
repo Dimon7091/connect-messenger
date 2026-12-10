@@ -14,6 +14,14 @@ export function createGetUserChatsUseCase(deps: { chatService: ChatService }) {
         if (!participant) throw new NotFoundError('Participant', userId);
         const participantsIds = chat.participants.map(p => p.userId);
 
+        let lastMessage = chat.lastMessage;
+        let lastMessageAt = chat.lastMessageAt;
+
+        if (participant.isChatEmpty) {
+          lastMessage = null;
+          lastMessageAt = chat.createdAt;
+        }
+
         response.push({
           id: chat.id.toString(),
           type: chat.type,
@@ -22,8 +30,8 @@ export function createGetUserChatsUseCase(deps: { chatService: ChatService }) {
           createdAt: chat.createdAt.toISOString(),
           updatedAt: chat.updatedAt.toISOString(),
           createdBy: chat.createdBy,
-          lastMessage: chat.lastMessage,
-          lastMessageAt: chat.lastMessageAt?.toISOString() ?? undefined,
+          lastMessage: lastMessage,
+          lastMessageAt: lastMessageAt?.toISOString() ?? undefined,
         });
       }
       return response;

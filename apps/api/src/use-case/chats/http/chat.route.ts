@@ -12,6 +12,7 @@ import { createGetUserChatsUseCase } from './get-user-chats.use-case.js';
 import { createGetChatHistoryUseCase } from './get-chat-history.use-case.js';
 import { createGetOrCreateChatUseCase } from './get-or-create-chat.use-case.js';
 import { createDrizzleTransactionRunner } from '../../../infra/transaction-runner.js';
+import { createClearChatSelfUseCase } from './clear-chat-self.use-case.js';
 
 export const chatRoutes: FastifyPluginAsync = async app => {
   // Инициализируем нужные Use Cases, передавая зависимости из Fastify
@@ -24,8 +25,13 @@ export const chatRoutes: FastifyPluginAsync = async app => {
   const getOrCreateChatUseCase = createGetOrCreateChatUseCase({ tx: getOrCreateChatTx });
   const getUserChatsUseCase = createGetUserChatsUseCase({ chatService: app.chatService });
   const getChatHistoryUseCase = createGetChatHistoryUseCase({
+    chatService: app.chatService,
     messageService: app.messageService,
     userService: app.userService,
+  });
+  const clearChatSelfUseCase = createClearChatSelfUseCase({
+    messageService: app.messageService,
+    chatService: app.chatService,
   });
 
   // Защищенные маршруты
@@ -94,28 +100,19 @@ export const chatRoutes: FastifyPluginAsync = async app => {
       }
     );
 
-    // typedRoute.delete(
-    //   '/:chatId/messages',
-    //   {
-    //     schema: {
-    //       params: ChatParamsSchema,
-    //       body: z
-    //         .object({
-    //           messageIds: z.array(z.string().uuid()).min(1).optional(),
-    //           forAll: z.boolean().default(false),
-    //         })
-    //         .optional(),
-    //       response: { 204: z.null() },
-    //     },
-    //   },
-    //   async (request, reply) => {
-    //     const userId = request.user.sub;
-    //     const { chatId } = request.params;
-    //     const { messageIds, forAll } = request.body ?? {};
-
-    //     // await deleteMessagesUseCase.execute({ userId, chatId, messageIds, forAll });
-    //     return reply.code(204).send();
-    //   }
-    // );
+    typedRoute.delete(
+      '/:chatId/clear',
+      {
+        schema: {
+          params: ChatIdParamSchema,
+        },
+      },
+      async (request, reply) => {
+        const userId = request.user.sub;
+        const { chatId } = request.params;
+        await clearChatSelfUseCase.execute(chatId, userId);
+        return reply.code(204).send();
+      }
+    );
   });
 };

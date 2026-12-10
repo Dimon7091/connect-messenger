@@ -62,8 +62,12 @@ export const createMessageService = (messageRepo: MessageRepository): MessageSer
     },
 
     // MARK: getLastMessageById
-    async getLastChatMessage(chatId) {
-      return messageRepo.findLastChatMessage(chatId);
+    async getLastChatMessage(chatId): Promise<Message> {
+      const lastMessage = await messageRepo.findLastChatMessage(chatId);
+      if (!lastMessage) {
+        throw new NotFoundError('Message with chatId', chatId.toString());
+      }
+      return lastMessage;
     },
 
     // MARK: getMessageById
@@ -82,6 +86,7 @@ export const createMessageService = (messageRepo: MessageRepository): MessageSer
         userId: params.userId,
         limit: Math.min(params.limit ?? 50, 100),
         beforeTimestamp: params.beforeTimestamp,
+        afterMessageId: params.afterMessageId,
       });
     },
 

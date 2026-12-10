@@ -38,6 +38,7 @@ export function createSendMessageUseCase(deps: {
           const freshChat = await chatService.applyDirectMessage(
             chat,
             receiver.userId,
+            input.senderId,
             createdMessage.text ?? '',
             createdMessage.createdAt
           );

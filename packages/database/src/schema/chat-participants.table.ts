@@ -30,6 +30,7 @@ export const chatParticipantsTable = pgTable(
     unreadCount: integer('unread_count').default(0).notNull(),
     lastReadMessageId: bigint('last_read_message_id', { mode: 'bigint' }),
     lastReadAt: timestamp('last_read_at', { withTimezone: true }),
+    clearedBeforeMessageId: bigint('cleared_before_message_id', { mode: 'bigint' }),
     isChatEmpty: boolean('is_chat_empty').default(true),
     isMuted: boolean('is_muted').default(false).notNull(),
     pinnedAt: timestamp('pinned_at', { withTimezone: true }),

@@ -52,7 +52,12 @@ export interface ChatRepository {
   // MARK: unread
   // Новое входящее сообщение: +1 unread и снятие флага isChatEmpty.
   // Отдельный метод, потому что несёт побочный эффект помимо unreadCount.
-  onMessageReceived(chatId: bigint, userId: string): Promise<ChatParticipant | undefined>;
+  onMessageReceived(
+    chatId: bigint,
+    receiverId: string,
+    senderId: string
+  ): Promise<ChatParticipant | undefined>;
+  clearHistory(chatId: bigint, userId: string, lastMessageId: bigint): Promise<void>;
   // Относительное изменение unreadCount (атомарно, с клэмпом в 0).
   // Для -1, -N, +N. Для абсолютного сброса — resetUnread.
   changeUnreadCount(chatId: bigint, userId: string, delta: number): Promise<void>;
@@ -129,7 +134,7 @@ export const createChatRepository = (getDb: () => DbOrTx): ChatRepository => ({
   // MARK: updateLastMessage
   async updateLastMessage(
     chatId: bigint,
-    lastMessage: string,
+    lastMessage: string | null,
     lastMessageAt: Date | null
   ): Promise<Chat | undefined> {
     const [updated] = await getDb()
@@ -218,16 +223,44 @@ export const createChatRepository = (getDb: () => DbOrTx): ChatRepository => ({
   // Побочный эффект: isChatEmpty = false.
   // Возвращает обновлённую строку, чтобы вызывающий код мог собрать
   // ChatWithParticipants без повторного findById.
-  async onMessageReceived(chatId: bigint, userId: string): Promise<ChatParticipant | undefined> {
-    const [updated] = await getDb()
+  async onMessageReceived(
+    chatId: bigint,
+    receiverId: string,
+    senderId: string
+  ): Promise<ChatParticipant | undefined> {
+    const updatedRows = await getDb()
       .update(chatParticipantsTable)
       .set({
-        unreadCount: sql`${chatParticipantsTable.unreadCount} + 1`,
         isChatEmpty: false,
+        unreadCount: sql`CASE 
+        WHEN ${chatParticipantsTable.userId} = ${receiverId} 
+        THEN ${chatParticipantsTable.unreadCount} + 1 
+        ELSE ${chatParticipantsTable.unreadCount} 
+      END`,
       })
-      .where(byChatAndUser(chatId, userId))
+      .where(
+        and(
+          eq(chatParticipantsTable.chatId, chatId),
+          inArray(chatParticipantsTable.userId, [receiverId, senderId])
+        )
+      )
       .returning();
-    return updated;
+
+    return updatedRows.find(row => row.userId === receiverId);
+  },
+
+  // MARK: clearHistory
+  async clearHistory(chatId: bigint, userId: string, lastMessageId: bigint): Promise<void> {
+    await getDb()
+      .update(chatParticipantsTable)
+      .set({
+        // GREATEST гарантирует, что отметка не сдвинется назад при гонке запросов
+        clearedBeforeMessageId: sql`GREATEST(${chatParticipantsTable.clearedBeforeMessageId}, ${lastMessageId})`,
+        isChatEmpty: true,
+      })
+      .where(
+        and(eq(chatParticipantsTable.chatId, chatId), eq(chatParticipantsTable.userId, userId))
+      );
   },
 
   // MARK: changeUnreadCount

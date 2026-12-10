@@ -13,6 +13,8 @@ import {
   type MessageStatus,
   or,
   ne,
+  gt,
+  asc,
 } from '@messenger/database';
 import type { DbExecutor } from '../../infra/transaction-runner.js';
 
@@ -25,6 +27,7 @@ export interface FindMessagesParams {
   userId: string;
   limit?: number | undefined;
   beforeTimestamp?: Date | undefined;
+  afterMessageId?: bigint | undefined;
 }
 
 export interface MessageRepository {
@@ -46,6 +49,7 @@ export interface MessageRepository {
 
   markAllChatMessagesAsRead(chatId: bigint, userId: string): Promise<void>;
   softDeleteForUser(id: bigint, userId: string): Promise<boolean>;
+  softDeleteAllForUserInChat(chatId: bigint, userId: string): Promise<number>;
   deleteById(id: bigint): Promise<boolean>;
   deleteByIdsInChat(chatId: bigint, userId: string, ids: bigint[]): Promise<bigint[] | undefined>;
 }
@@ -75,6 +79,7 @@ export const createMessageRepository = (getDb: () => DbOrTx): MessageRepository 
     userId,
     limit = 50,
     beforeTimestamp,
+    afterMessageId,
   }: FindMessagesParams): Promise<Message[]> {
     const safeLimit = Math.min(Math.max(limit, 1), 100);
 
@@ -90,11 +95,16 @@ export const createMessageRepository = (getDb: () => DbOrTx): MessageRepository 
       conditions.push(lt(messagesTable.createdAt, dateValue));
     }
 
+    if (afterMessageId !== undefined) {
+      conditions.push(gt(messagesTable.id, afterMessageId));
+    }
+
     return await getDb()
       .select()
       .from(messagesTable)
       .where(and(...conditions))
-      .orderBy(desc(messagesTable.createdAt))
+      // 2. Если ищем ПОСЛЕ afterMessageId — идем вверх (asc), если ДО beforeTimestamp — вниз (desc)
+      .orderBy(afterMessageId !== undefined ? asc(messagesTable.id) : desc(messagesTable.createdAt))
       .limit(safeLimit);
   },
 
@@ -263,6 +273,27 @@ export const createMessageRepository = (getDb: () => DbOrTx): MessageRepository 
       .returning({ id: messagesTable.id });
 
     return Boolean(updated);
+  },
+
+  // MARK: softDeleteAllForUserInChat
+  async softDeleteAllForUserInChat(chatId: bigint, userId: string): Promise<number> {
+    const userJsonArray = JSON.stringify([userId]);
+
+    const updated = await getDb()
+      .update(messagesTable)
+      .set({
+        deletedBy: sql`COALESCE(${messagesTable.deletedBy}, '[]'::jsonb) || ${userJsonArray}::jsonb`,
+      })
+      .where(
+        and(
+          eq(messagesTable.chatId, chatId),
+          or(eq(messagesTable.senderId, userId), eq(messagesTable.receiverId, userId)),
+          sql`NOT (COALESCE(${messagesTable.deletedBy}, '[]'::jsonb) @> ${userJsonArray}::jsonb)`
+        )
+      )
+      .returning({ id: messagesTable.id });
+
+    return updated.length;
   },
 
   // MARK: deleteById

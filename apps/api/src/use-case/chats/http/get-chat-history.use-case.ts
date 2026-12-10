@@ -7,8 +7,10 @@ import type {
 import type { ChatService } from '../../../modules/chats/chat.service.js';
 import type { MessageService } from '../../../modules/messages/message.service.js';
 import type { UserService } from '../../../modules/users/user.service.js';
+import { NotFoundError } from '../../../lib/errors.js';
 
 export function createGetChatHistoryUseCase(deps: {
+  chatService: ChatService;
   messageService: MessageService;
   userService: UserService;
 }) {
@@ -19,7 +21,21 @@ export function createGetChatHistoryUseCase(deps: {
       limit: number,
       beforeTimestamp?: Date
     ): Promise<MessageResponse[]> {
-      const params = { chatId, userId, limit, beforeTimestamp };
+      const participants = await deps.chatService.findChatParticipants(chatId);
+      const currentParticipant = participants.find(p => p.userId === userId);
+
+      if (!currentParticipant) {
+        throw new NotFoundError('Participant', userId);
+      }
+
+      const params = {
+        chatId,
+        userId,
+        limit,
+        beforeTimestamp,
+        afterMessageId: currentParticipant.clearedBeforeMessageId ?? undefined,
+      };
+
       const messages = await deps.messageService.getChatHistory(params);
       const response = [];
 
