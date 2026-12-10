@@ -509,6 +509,7 @@ const sendMessage = async (text: string, replyToId?: string, attachments?: Attac
 
     messageStore.addMessage(chat.id, tempMessage);
     wsStore.sendMessage(chat.id, companionId.value, tempMessage, isFirst, replyToId);
+    chatStore.updateChatLocally(chat.id, {lastMessage: tempMessage.text, lastMessageAt: tempMessage.createdAt })
 
     if (replyToId) messageStore.clearReplyingToMessage();
 

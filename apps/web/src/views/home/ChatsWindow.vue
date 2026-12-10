@@ -278,7 +278,7 @@ onMounted(async () => {
     return;
   }
 
-  await chatStore.fetchChats();
+  await chatStore.ensureChats();
   console.log('Чаты загружены, количество:', chats.value.length);
 
   if (!wsStore.isConnected) {

@@ -4,15 +4,17 @@ import { ref, computed } from 'vue';
 import { chatService } from '@/services/http/ChatService';
 import { useMessageStore } from './messageStore';
 import type { Chat } from '@/types/index';
-import type { User } from '@messenger/shared-schema';
 
 export const useChatStore = defineStore('chat', () => {
   // ==================== Состояние ====================
   const chats = ref<Chat[]>([]);
   const currentChat = ref<Chat | null>(null);
   const loading = ref(false);
+  const loaded = ref(false);
   const error = ref<string | null>(null);
   const pendingChats = ref<Map<string, { chat: Chat; userId: string }>>(new Map());
+
+  let inflightFetch: Promise<void> | null = null;
 
   // ==================== Геттеры ====================
   const allChats = computed(() => chats.value);
@@ -58,12 +60,33 @@ export const useChatStore = defineStore('chat', () => {
     error.value = null;
     try {
       chats.value = await chatService.getChats();
+      loaded.value = true;
     } catch (err) {
       error.value = 'Ошибка загрузки чатов';
       console.error('Ошибка загрузки чатов:', err);
     } finally {
       loading.value = false;
     }
+  };
+
+  const ensureChats = async (): Promise<void> => {
+    if (loaded.value) return;
+    if (inflightFetch) return inflightFetch; // параллельные вызовы ждут один запрос
+    inflightFetch = fetchChats().finally(() => {
+      inflightFetch = null;
+    });
+    return inflightFetch;
+  };
+
+  // Сброс при logout / смене пользователя
+  const reset = (): void => {
+    chats.value = [];
+    currentChat.value = null;
+    loading.value = false;
+    error.value = null;
+    loaded.value = false;
+    pendingChats.value.clear();
+    inflightFetch = null;
   };
 
   const createLocalChat = (userId: string, currentUserId: string): Chat => {
@@ -290,5 +313,7 @@ export const useChatStore = defineStore('chat', () => {
     updateChat,
     deleteChat,
     clearPendingChats,
+    ensureChats,
+    reset,
   };
 });
