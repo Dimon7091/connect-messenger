@@ -22,7 +22,10 @@ export const chatRoutes: FastifyPluginAsync = async app => {
       chatService: app.chatService.withExecutor(tx),
     }),
   });
-  const getOrCreateChatUseCase = createGetOrCreateChatUseCase({ tx: getOrCreateChatTx });
+  const getOrCreateChatUseCase = createGetOrCreateChatUseCase({
+    tx: getOrCreateChatTx,
+    userService: app.userService,
+  });
   const getUserChatsUseCase = createGetUserChatsUseCase({ chatService: app.chatService });
   const getChatHistoryUseCase = createGetChatHistoryUseCase({
     chatService: app.chatService,

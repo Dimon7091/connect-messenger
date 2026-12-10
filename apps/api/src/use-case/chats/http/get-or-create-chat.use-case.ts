@@ -2,6 +2,7 @@ import type { ChatResponse } from '@messenger/shared-schema';
 import type { ChatService } from '../../../modules/chats/chat.service.js';
 import type { TransactionRunner } from '../../../infra/transaction-runner.js';
 import { NotFoundError } from '../../../lib/errors.js';
+import type { UserService } from '../../../modules/users/user.service.js';
 
 interface GetOrCreateChatServices {
   chatService: ChatService;
@@ -9,9 +10,16 @@ interface GetOrCreateChatServices {
 
 export function createGetOrCreateChatUseCase(deps: {
   tx: TransactionRunner<GetOrCreateChatServices>;
+  userService: UserService;
 }) {
   return {
     async execute(currentUserId: string, companionId: string): Promise<ChatResponse> {
+      const isCompanionExist = await deps.userService.isUserExistById(companionId);
+
+      if (!isCompanionExist) {
+        throw new NotFoundError('User', companionId);
+      }
+
       const chat = await deps.tx.run(({ chatService }) =>
         chatService.getOrCreateDirectChat(currentUserId, companionId)
       );
