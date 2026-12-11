@@ -1,4 +1,5 @@
 import {
+  eq,
   usersTable,
   type DbInstance,
   type NewChat,
@@ -7,9 +8,10 @@ import {
 } from '@messenger/database';
 import type { HashService } from '../plugins/hash.plugin.js';
 import { createHmac, randomBytes } from 'node:crypto';
-import type { InviteService } from '../modules/invites/index.js';
 import { invitationsTable } from '@messenger/database';
 import { chatsTable } from '../../../../packages/database/src/schema/chats.table.js';
+import { chatParticipantsTable } from '../../../../packages/database/src/schema/chat-participants.table.js';
+import { messagesTable } from '../../../../packages/database/src/schema/messages.table.js';
 
 export function signFakeJwt(payload: object, secret: string): string {
   const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
@@ -66,4 +68,75 @@ export async function countInvitationsInDb(db: DbInstance) {
 
   const invitations = await db.$count(invitationsTable);
   return invitations;
+}
+
+type ParticipantOverrides = Partial<
+  Omit<typeof chatParticipantsTable.$inferInsert, 'chatId' | 'userId'>
+>;
+
+// MARK: Create chat in db
+export async function createDirectChatInDb(
+  db: DbInstance,
+  currentUserId: string,
+  companionId: string,
+  options?: {
+    currentUser?: ParticipantOverrides;
+    companion?: ParticipantOverrides;
+  }
+) {
+  const directKey = [currentUserId, companionId]
+    .map(id => id.toLowerCase())
+    .sort()
+    .join(':');
+
+  const [createdChat] = await db
+    .insert(chatsTable)
+    .values({
+      type: 'DIRECT',
+      directKey,
+      createdBy: currentUserId,
+    })
+    .returning();
+
+  if (!createdChat) {
+    throw new Error('Chat not created');
+  }
+
+  const participants = await db
+    .insert(chatParticipantsTable)
+    .values([
+      {
+        chatId: createdChat.id,
+        userId: currentUserId,
+        isChatEmpty: false,
+        ...options?.currentUser,
+      },
+      {
+        chatId: createdChat.id,
+        userId: companionId,
+        isChatEmpty: false,
+        ...options?.companion,
+      },
+    ])
+    .returning();
+
+  return {
+    ...createdChat,
+    participants,
+  };
+}
+
+export async function createMessageInDb(
+  db: DbInstance,
+  chatId: bigint,
+  senderId: string,
+  receiverId: string,
+  text: string
+) {
+  const data = { chatId, senderId, receiverId, text };
+  const [created] = await db.insert(messagesTable).values(data).returning();
+  if (!created) {
+    throw new Error('INSERT did not return a message row');
+  }
+  return created;
 }
