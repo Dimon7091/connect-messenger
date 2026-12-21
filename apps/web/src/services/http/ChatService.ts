@@ -26,7 +26,7 @@ class ChatService {
   }
 
   async deleteChat(chatId: string): Promise<void> {
-    await httpClient.delete(`/v1/chats/${chatId}`);
+    await httpClient.delete(`/v1/chats/${chatId}/delete`);
   }
 
   async clearChatHistory(chatId: string): Promise<void> {

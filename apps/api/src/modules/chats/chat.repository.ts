@@ -232,6 +232,7 @@ export const createChatRepository = (getDb: () => DbOrTx): ChatRepository => ({
       .update(chatParticipantsTable)
       .set({
         isChatEmpty: false,
+        isDeleted: false,
         unreadCount: sql`CASE 
         WHEN ${chatParticipantsTable.userId} = ${receiverId} 
         THEN ${chatParticipantsTable.unreadCount} + 1 

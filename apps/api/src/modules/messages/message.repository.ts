@@ -52,6 +52,7 @@ export interface MessageRepository {
   softDeleteAllForUserInChat(chatId: bigint, userId: string): Promise<number>;
   deleteById(id: bigint): Promise<boolean>;
   deleteByIdsInChat(chatId: bigint, userId: string, ids: bigint[]): Promise<bigint[] | undefined>;
+  deleteByChatId(chatId: bigint): Promise<void>;
 }
 
 export const createMessageRepository = (getDb: () => DbOrTx): MessageRepository => ({
@@ -328,5 +329,9 @@ export const createMessageRepository = (getDb: () => DbOrTx): MessageRepository 
     if (deleted.length === 0) return undefined;
 
     return deleted.map(row => row.id);
+  },
+
+  async deleteByChatId(chatId): Promise<void> {
+    await getDb().delete(messagesTable).where(eq(messagesTable.chatId, chatId));
   },
 });

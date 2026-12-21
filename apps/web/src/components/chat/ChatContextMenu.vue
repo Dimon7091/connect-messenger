@@ -129,11 +129,14 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
+import { useRouter } from 'vue-router';
 import type { Chat } from '@/types/index';
 import { useChatStore } from '@/stores/chatStore';
 import { useMessageStore } from '@/stores/messageStore';
 import { useUserStore } from '@/stores/userStore';
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
+
+const router = useRouter();
 
 const props = defineProps<{
   chat: Chat | null;
@@ -196,6 +199,9 @@ const proceedDelete = async () => {
     messageStore.clearMessages(props.chat.id);
     showConfirmDelete.value = false;
     close();
+    router.push({
+      path: '/',
+    });
   } catch (error) {
     console.error('Ошибка удаления чата', error);
     // диалог остаётся открытым при ошибке

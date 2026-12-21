@@ -38,6 +38,8 @@ export interface ChatService {
     lastMessageAt: Date | null,
     amount: number
   ): Promise<ChatWithParticipants>;
+  onDeleteDirectChatSelf(chatId: bigint, userId: string, lastMessageId: bigint): Promise<void>;
+  hardDeleteChat(chatId: bigint): Promise<void>;
   onClearChatHistorySelf(chatId: bigint, userId: string, lastMessageId: bigint): Promise<void>;
   onMessageRead(chatId: bigint, userId: string): Promise<void>;
   onChatRead(chatId: bigint, userId: string): Promise<void>;
@@ -46,7 +48,6 @@ export interface ChatService {
     userId: string,
     settings: { isMuted?: boolean; isPinned?: boolean }
   ): Promise<ChatParticipant>;
-  deleteChatForUser(chatId: bigint, userId: string): Promise<void>;
 }
 
 /**
@@ -164,10 +165,10 @@ export const createChatService = (chatRepo: ChatRepository): ChatService => {
       if (!chat) throw new NotFoundError('Chat', chatId.toString());
       if (chat.type !== 'DIRECT') throw new ForbiddenError('Not a direct chat');
 
-      const sender = chat.participants.find(p => p.userId === senderId && !p.isDeleted);
+      const sender = chat.participants.find(p => p.userId === senderId);
       if (!sender) throw new ForbiddenError('Forbidden');
 
-      const receiver = chat.participants.find(p => p.userId !== senderId && !p.isDeleted);
+      const receiver = chat.participants.find(p => p.userId !== senderId);
       if (!receiver) throw new NotFoundError('Receiver', chatId.toString());
 
       return { chat, sender, receiver };
@@ -228,6 +229,18 @@ export const createChatService = (chatRepo: ChatRepository): ChatService => {
       return updated;
     },
 
+    // MARK: onDeleteDirectChatSelf
+    async onDeleteDirectChatSelf(chatId, userId, lastMessageId): Promise<void> {
+      await Promise.all([
+        chatRepo.softDelete(chatId, userId),
+        chatRepo.clearHistory(chatId, userId, lastMessageId),
+      ]);
+    },
+
+    async hardDeleteChat(chatId): Promise<void> {
+      chatRepo.deleteById(chatId);
+    },
+
     // MARK: onClearChatHistorySelf
     async onClearChatHistorySelf(chatId, userId, lastMessageId): Promise<void> {
       return chatRepo.clearHistory(chatId, userId, lastMessageId);
@@ -260,14 +273,6 @@ export const createChatService = (chatRepo: ChatRepository): ChatService => {
       }
 
       return updated;
-    },
-
-    // MARK: deleteChatForUser
-    async deleteChatForUser(chatId: bigint, userId: string): Promise<void> {
-      const deleted = await chatRepo.softDelete(chatId, userId);
-      if (!deleted) {
-        throw new NotFoundError('ChatParticipant', `${chatId}:${userId}`);
-      }
     },
   };
 };

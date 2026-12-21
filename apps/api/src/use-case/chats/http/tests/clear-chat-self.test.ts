@@ -13,7 +13,7 @@ import {
 
 const URL = '/api/v1/chats';
 
-describe('GET /api/v1/chats/:chatId/messages (GetChatHistory)', () => {
+describe('GET /api/v1/chats/:chatId/clear (ClearChatSelfUseCase)', () => {
   let testApp: FastifyInstance;
 
   beforeAll(async () => {
