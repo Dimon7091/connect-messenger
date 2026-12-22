@@ -7,9 +7,26 @@ export function createClearChatSelfUseCase(deps: {
 }) {
   return {
     async execute(chatId: bigint, userId: string): Promise<void> {
+      const participants = await deps.chatService.findChatParticipants(chatId);
+
+      const currentParticipant = participants.find(p => p.userId === userId);
+      const anotherParticipant = participants.find(p => p.userId !== userId);
+
+      if (!currentParticipant || !anotherParticipant) return;
+
       const lastMessage = await deps.messageService.getLastChatMessage(chatId);
-      if (lastMessage) {
-        await deps.chatService.onClearChatHistorySelf(chatId, userId, lastMessage.id);
+      if (!lastMessage) return;
+
+      await deps.chatService.onClearChatHistorySelf(chatId, userId, lastMessage.id);
+
+      // Удаления сообщения в БД которые были очищены у обоих пользователей
+      const currentClearedId = lastMessage.id;
+      const anotherClearedId = anotherParticipant.clearedBeforeMessageId;
+
+      if (anotherClearedId) {
+        const earlierMessageId =
+          currentClearedId < anotherClearedId ? currentClearedId : anotherClearedId;
+        await deps.messageService.deleteUpToId(chatId, earlierMessageId);
       }
     },
   };

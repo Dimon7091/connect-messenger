@@ -15,6 +15,7 @@ import {
   ne,
   gt,
   asc,
+  lte,
 } from '@messenger/database';
 import type { DbExecutor } from '../../infra/transaction-runner.js';
 
@@ -53,6 +54,7 @@ export interface MessageRepository {
   deleteById(id: bigint): Promise<boolean>;
   deleteByIdsInChat(chatId: bigint, userId: string, ids: bigint[]): Promise<bigint[] | undefined>;
   deleteByChatId(chatId: bigint): Promise<void>;
+  deleteUpToId(chatId: bigint, earlierMessageId: bigint): Promise<void>;
 }
 
 export const createMessageRepository = (getDb: () => DbOrTx): MessageRepository => ({
@@ -333,5 +335,11 @@ export const createMessageRepository = (getDb: () => DbOrTx): MessageRepository 
 
   async deleteByChatId(chatId): Promise<void> {
     await getDb().delete(messagesTable).where(eq(messagesTable.chatId, chatId));
+  },
+
+  async deleteUpToId(chatId, earlierMessageId): Promise<void> {
+    await getDb()
+      .delete(messagesTable)
+      .where(and(eq(messagesTable.chatId, chatId), lte(messagesTable.id, earlierMessageId)));
   },
 });

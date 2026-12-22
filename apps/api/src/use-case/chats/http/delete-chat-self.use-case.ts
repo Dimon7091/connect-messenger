@@ -24,7 +24,7 @@ export function createDeleteChatSelfUseCase(deps: {
         const currentParticipant = participants.find(p => p.userId === userId);
         const anotherParticipant = participants.find(p => p.userId !== userId);
 
-        // Если оба участника удалили чат то удаляем все сообщения этого чата и чат
+        // Если оба участника удалили чат то удаляем все чат и каскадно удаляются сообщения чата
         if (currentParticipant?.isDeleted && anotherParticipant?.isDeleted) {
           chatService.hardDeleteChat(chatId);
         }

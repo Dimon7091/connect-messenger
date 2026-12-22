@@ -170,6 +170,119 @@ describe('GET /api/v1/chats/:chatId/clear (ClearChatSelfUseCase)', () => {
       expect(bobMessagesResponse.statusCode).toBe(200);
       expect(bobMessagesResponse.json()).toHaveLength(5);
     });
+
+    it('deletes messages from DB only up to the earliest cleared TSID when both participants clear the chat', async () => {
+      const { alice, bob, aliceToken, bobToken, aliceBobChat } = await seedChatScenario();
+
+      // 1. Alice очищает чат (в БД сейчас 5 сообщений: alice-bob-0 .. alice-bob-4)
+      const clearByAliceResponse = await testApp.inject({
+        method: 'DELETE',
+        url: `${URL}/${aliceBobChat.id}/clear`,
+        headers: { Authorization: `Bearer ${aliceToken}` },
+      });
+      expect(clearByAliceResponse.statusCode).toBe(204);
+
+      // 2. Alice отправляет 3 новых сообщения после своей очистки
+      for (let i = 0; i < 3; i++) {
+        await createMessageInDb(
+          testApp.db,
+          aliceBobChat.id,
+          alice.id,
+          bob.id,
+          `after-alice-clear-${i}`
+        );
+      }
+
+      // 3. Bob очищает чат (для него очищаются все 8 сообщений, но у Alice граница осталась на 5-м)
+      const clearByBobResponse = await testApp.inject({
+        method: 'DELETE',
+        url: `${URL}/${aliceBobChat.id}/clear`,
+        headers: { Authorization: `Bearer ${bobToken}` },
+      });
+      expect(clearByBobResponse.statusCode).toBe(204);
+
+      // 4. Проверяем напрямую в БД: 5 старых сообщений удалены, 3 новых остались
+      const remainingMessagesInDb = await testApp.db.query.messagesTable.findMany({
+        where: (messages, { eq }) => eq(messages.chatId, aliceBobChat.id),
+      });
+
+      expect(remainingMessagesInDb).toHaveLength(3);
+      expect(remainingMessagesInDb.map(m => m.text)).toEqual(
+        expect.arrayContaining([
+          'after-alice-clear-0',
+          'after-alice-clear-1',
+          'after-alice-clear-2',
+        ])
+      );
+
+      // 5. Проверяем через API: Alice видит свои 3 сообщения, а у Bob история пуста
+      const aliceMessagesResponse = await testApp.inject({
+        method: 'GET',
+        url: `${URL}/${aliceBobChat.id}/messages`,
+        query: { limit: '30' },
+        headers: { Authorization: `Bearer ${aliceToken}` },
+      });
+      expect(aliceMessagesResponse.statusCode).toBe(200);
+      expect(aliceMessagesResponse.json()).toHaveLength(3);
+
+      const bobMessagesResponse = await testApp.inject({
+        method: 'GET',
+        url: `${URL}/${aliceBobChat.id}/messages`,
+        query: { limit: '30' },
+        headers: { Authorization: `Bearer ${bobToken}` },
+      });
+      expect(bobMessagesResponse.statusCode).toBe(200);
+      expect(bobMessagesResponse.json()).toEqual([]);
+    });
+
+    it('deletes all messages from DB when both participants clear the chat sequentially', async () => {
+      const { aliceToken, bobToken, aliceBobChat } = await seedChatScenario();
+
+      // 1. Alice очищает чат
+      const clearByAliceResponse = await testApp.inject({
+        method: 'DELETE',
+        url: `${URL}/${aliceBobChat.id}/clear`,
+        headers: { Authorization: `Bearer ${aliceToken}` },
+      });
+      expect(clearByAliceResponse.statusCode).toBe(204);
+
+      // 2. Bob также очищает чат
+      const clearByBobResponse = await testApp.inject({
+        method: 'DELETE',
+        url: `${URL}/${aliceBobChat.id}/clear`,
+        headers: { Authorization: `Bearer ${bobToken}` },
+      });
+      expect(clearByBobResponse.statusCode).toBe(204);
+
+      // 3. Проверяем напрямую в БД, что все сообщения чата полностью удалены а чат нет
+      const remainingMessagesInDb = await testApp.db.query.messagesTable.findMany({
+        where: (messages, { eq }) => eq(messages.chatId, aliceBobChat.id),
+      });
+      const remainingChats = await testApp.db.query.chatsTable.findMany({
+        where: (chats, { eq }) => eq(chats.id, aliceBobChat.id),
+      });
+      expect(remainingChats).toHaveLength(1);
+      expect(remainingMessagesInDb).toHaveLength(0);
+
+      // 4. Проверяем через API, что у обоих участников история пуста
+      const aliceMessagesResponse = await testApp.inject({
+        method: 'GET',
+        url: `${URL}/${aliceBobChat.id}/messages`,
+        query: { limit: '30' },
+        headers: { Authorization: `Bearer ${aliceToken}` },
+      });
+      expect(aliceMessagesResponse.statusCode).toBe(200);
+      expect(aliceMessagesResponse.json()).toEqual([]);
+
+      const bobMessagesResponse = await testApp.inject({
+        method: 'GET',
+        url: `${URL}/${aliceBobChat.id}/messages`,
+        query: { limit: '30' },
+        headers: { Authorization: `Bearer ${bobToken}` },
+      });
+      expect(bobMessagesResponse.statusCode).toBe(200);
+      expect(bobMessagesResponse.json()).toEqual([]);
+    });
   });
 
   // MARK: - Негативные сценарии

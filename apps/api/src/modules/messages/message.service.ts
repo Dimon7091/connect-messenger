@@ -20,6 +20,7 @@ export interface MessageService {
   deleteMessageForAll(messageId: bigint, userId: string): Promise<Message>;
   deleteByIdsInChat(chatId: bigint, senderId: string, ids: bigint[]): Promise<bigint[] | undefined>;
   deleteByChatId(chatId: bigint): Promise<void>;
+  deleteUpToId(chatI: bigint, earlierMessageId: bigint): Promise<void>;
 }
 
 export const createMessageService = (messageRepo: MessageRepository): MessageService => {
@@ -170,6 +171,10 @@ export const createMessageService = (messageRepo: MessageRepository): MessageSer
 
     async deleteByChatId(chatId): Promise<void> {
       return messageRepo.deleteByChatId(chatId);
+    },
+
+    async deleteUpToId(chatId, earlierMessageId): Promise<void> {
+      return messageRepo.deleteUpToId(chatId, earlierMessageId);
     },
   };
 };
