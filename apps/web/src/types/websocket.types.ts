@@ -13,9 +13,9 @@ export type WSEventType =
   | 'messages_delete'
   | 'messages_deleted'
   | 'chat_history_cleared'
-  | 'user_status'
-  | 'user_status_subscribe'
-  | 'user_status_unsubscribe'
+  | 'user_presence'
+  | 'user_presence_subscribe'
+  | 'user_presence_unsubscribe'
   | 'typing_start'
   | 'typing_stop'
   | 'chat_store'
@@ -115,14 +115,6 @@ export interface ChatHistoryClearedResponse {
   unreadCount: number;
   lastMessage: string | null;
   updatedAt: string;
-}
-
-export type UserStatusType = 'ONLINE' | 'OFFLINE' | 'AWAY';
-
-export interface UserStatusPayload {
-  userId: string;
-  status: UserStatusType;
-  lastSeen?: string; // ISO datetime, опционально
 }
 
 export interface UserStatusRequest {

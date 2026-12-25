@@ -183,11 +183,11 @@ export class StompWebSocketClient {
   }
 
   subscribeToUserStatus(targetUserId: string | number): void {
-    this.send('user_status_subscribe', { targetUserId });
+    this.send('user_presence_subscribe', { targetUserId });
   }
 
   unsubscribeFromUserStatus(targetUserId: string | number): void {
-    this.send('user_status_unsubscribe', { targetUserId });
+    this.send('user_presence_unsubscribe', { targetUserId });
   }
 
   // Подписка на чат

@@ -14,6 +14,7 @@ import {
   TypingRequestSchema,
   TypingResponseSchema,
 } from './message.schema.js';
+import { UserPresencePayloadSchema } from './user.schema.js';
 
 export const WsEventTypeSchema = z.enum([
   'connection',
@@ -24,9 +25,10 @@ export const WsEventTypeSchema = z.enum([
   'chat_messages_read',
   'messages_delete',
   'messages_deleted',
-  'chat_history_cleared', // ← добавлено: клиент обрабатывает это событие
-  'user_status_subscribe',
-  'user_status',
+  'chat_history_cleared',
+  'user_presence_subscribe',
+  'user_presence_unsubscribe',
+  'user_presence',
   'typing_start',
   'typing_stop',
   'chat_store',
@@ -51,23 +53,14 @@ export const WsErrorResponseSchema = z.object({
 
 // === Переиспользуемые схемы payload-ов ===
 
-// Клиент отправляет { chatId, userId } — раньше сервер принимал только chatId
-
 // Подписка на статус пользователя
-export const UserStatusRequestSchema = z.object({
-  userId: z.string(),
+export const UserPresenceRequestSchema = z.object({
+  targetUserId: z.string(),
 });
 
 // Статус соединения: клиент ждёт { status: 'connected' | 'disconnected' }
 export const ConnectionPayloadSchema = z.object({
   status: z.enum(['connected', 'disconnected']),
-});
-
-// Статус пользователя: клиент использует userId, status, lastSeen
-export const UserStatusPayloadSchema = z.object({
-  userId: z.string(),
-  status: z.string(),
-  lastSeen: z.string().nullish(),
 });
 
 // История чата очищена: клиент ждёт { chatId }
@@ -84,7 +77,8 @@ export const IncomingWsEventSchema = z.discriminatedUnion('type', [
   createWsEventSchema('messages_delete', MessagesDeletedRequestSchema),
   createWsEventSchema('typing_start', TypingRequestSchema),
   createWsEventSchema('typing_stop', TypingRequestSchema),
-  createWsEventSchema('user_status_subscribe', UserStatusRequestSchema),
+  createWsEventSchema('user_presence_subscribe', UserPresenceRequestSchema),
+  createWsEventSchema('user_presence_unsubscribe', UserPresenceRequestSchema),
 ]);
 
 export type IncomingWsEvent = z.infer<typeof IncomingWsEventSchema>;
@@ -103,7 +97,7 @@ export const OutgoingWsSchemas = {
     'chat_history_cleared',
     ChatHistoryClearedPayloadSchema
   ),
-  user_status: createWsEventSchema('user_status', UserStatusPayloadSchema),
+  user_presence: createWsEventSchema('user_presence', UserPresencePayloadSchema),
   typing_start: createWsEventSchema('typing_start', TypingResponseSchema),
   typing_stop: createWsEventSchema('typing_stop', TypingResponseSchema),
   error: createWsEventSchema('error', WsErrorResponseSchema),

@@ -38,6 +38,8 @@ export interface UserRepository {
   softDeleteAndAnonymize(id: string, anonymizedData: NewUser): Promise<PublicUser | null>;
   countAll(): Promise<number>;
   countDeleted(): Promise<number>;
+  updateLastSeenAt(id: string, lastSeenAt: Date): Promise<void>;
+  getLastSeenAt(id: string): Promise<Date | null>;
 
   // Пагинация
   findPaginated(query: UsersOffsetPaginationQuery): Promise<PaginatedResponse<PublicUser>>;
@@ -183,6 +185,18 @@ export function createUserRepository(getDb: () => DbOrTx): UserRepository {
 
     async countDeleted() {
       return await getDb().$count(usersTable, eq(usersTable.isDeleted, true));
+    },
+
+    async updateLastSeenAt(id, lastSeenAt): Promise<void> {
+      await getDb().update(usersTable).set({ lastSeenAt: lastSeenAt }).where(eq(usersTable.id, id));
+    },
+
+    async getLastSeenAt(id: string): Promise<Date | null> {
+      const [row] = await getDb()
+        .select({ lastSeenAt: usersTable.lastSeenAt })
+        .from(usersTable)
+        .where(eq(usersTable.id, id));
+      return row?.lastSeenAt ?? null;
     },
 
     // MARK: Пагинация

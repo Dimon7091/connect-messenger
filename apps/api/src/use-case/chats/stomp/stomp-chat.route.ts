@@ -258,6 +258,24 @@ export const stompChatRoutes = fp(async (app: FastifyInstance) => {
           break;
         }
 
+        // MARK: - User status subscription
+        case 'user_presence_subscribe': {
+          const request = event.payload;
+          const currentPresence = await app.presenceService.subscribe(userId, request.targetUserId);
+
+          sendToUserEvent(stomp, userId, 'status', OutgoingWsSchemas.user_presence, {
+            type: 'user_presence',
+            payload: currentPresence,
+          });
+          break;
+        }
+
+        case 'user_presence_unsubscribe': {
+          const request = event.payload;
+          app.presenceService.unsubscribe(userId, request.targetUserId);
+          break;
+        }
+
         default: {
           app.log.warn({ event }, 'STOMP: unhandled event type');
           break;

@@ -8,7 +8,7 @@ import type {
   AuthRequestDto,
   UpdateUserDto,
   User,
-  UserStatus,
+  UserPresence,
   UsersGettingByIdsRequest,
 } from '@messenger/shared-schema';
 import { wsClient } from '@/services/websocket/WebSocketClient';
@@ -33,7 +33,7 @@ export const useUserStore = defineStore('user', () => {
 
   // Кеш пользователей
   const usersCache = ref<Map<string, User>>(new Map());
-  const userStatuses = ref<Record<string, UserStatus>>({});
+  const userPresence = ref<Record<string, UserPresence>>({});
 
   // MARK: - Getters
   const fullName = computed(() => {
@@ -364,27 +364,27 @@ export const useUserStore = defineStore('user', () => {
     }
   }
 
-  // MARK: - User Statuses
+  // MARK: - User P
 
-  function updateUserStatus(
+  function updateUserPresence(
     userId: string,
-    status: UserStatus['status'],
-    lastSeen?: UserStatus['lastSeen']
+    isOnline: boolean,
+    lastSeenAt?: UserPresence['lastSeenAt']
   ) {
-    userStatuses.value[userId] = { userId, status, lastSeen };
+    userPresence.value[userId] = { userId, isOnline, lastSeenAt };
   }
 
   function getUserStatus(userId: string): string {
-    return userStatuses.value[userId]?.status ?? 'OFFLINE';
+    return userPresence.value[userId]?.isOnline ? 'ONLINE' : 'OFFLINE';
   }
 
   function getUserLastSeen(userId: string): string | null {
-    return userStatuses.value[userId]?.lastSeen ?? null;
+    return userPresence.value[userId]?.lastSeenAt ?? null;
   }
 
   function clearUsersCache() {
     usersCache.value.clear();
-    userStatuses.value = {};
+    userPresence.value = {};
   }
 
   // MARK: - Exports
@@ -396,7 +396,7 @@ export const useUserStore = defineStore('user', () => {
     isInitialized,
     loading,
     usersCache,
-    userStatuses,
+    userPresence,
 
     // Геттеры
     fullName,
@@ -418,7 +418,7 @@ export const useUserStore = defineStore('user', () => {
     getUserLastSeen,
     getUserById,
     getUsersByIds,
-    updateUserStatus,
+    updateUserPresence,
     clearUsersCache,
 
     // Черный список

@@ -23,6 +23,7 @@ import { chatRoutes } from './use-case/chats/http/chat.route.js';
 import { messagePlugin } from './modules/messages/message.plugin.js';
 import stompPlugin from './plugins/stompPlugin.js';
 import { stompChatRoutes } from './use-case/chats/stomp/stomp-chat.route.js';
+import { presencePlugin } from './modules/presence/presence.plugin.js';
 
 export interface AppOptions {
   logger?: boolean | object;
@@ -109,6 +110,7 @@ export async function buildApp(options: AppOptions = {}) {
 
   // Регистрируем STOMP роутер для обработки входящих событий
   await app.register(stompPlugin);
+  await app.register(presencePlugin);
   await app.register(stompChatRoutes);
 
   await app.get('/health', async () => {

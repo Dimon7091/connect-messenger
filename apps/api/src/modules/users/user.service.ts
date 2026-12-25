@@ -15,6 +15,7 @@ export interface UserService {
   // Методы
   create(user: NewUser, role?: UserRole): Promise<PublicUser>;
   update(id: string, dto: UpdateUserDto): Promise<PublicUser>;
+  updateLastSeenAt(id: string, lastSeenAt: Date): Promise<void>;
   getById(id: string): Promise<PublicUser>;
   findAuthUserByUserName(userName: string): Promise<RowUser>;
   getAll(): Promise<PublicUser[]>;
@@ -28,6 +29,7 @@ export interface UserService {
   countAllUsers(): Promise<number>;
   countDeletedUsers(): Promise<number>;
   findPaginated(query: UsersOffsetPaginationQuery): Promise<PaginatedResponse<PublicUser>>;
+  getLastSeenAt(id: string): Promise<Date | null>;
 }
 
 export function createUserService(repo: UserRepository): UserService {
@@ -98,6 +100,10 @@ export function createUserService(repo: UserRepository): UserService {
       return updatedUser;
     },
 
+    async updateLastSeenAt(id, lastSeenAt) {
+      return repo.updateLastSeenAt(id, lastSeenAt);
+    },
+
     async delete(id) {
       await repo.deleteById(id);
     },
@@ -153,8 +159,12 @@ export function createUserService(repo: UserRepository): UserService {
       return repo.countDeleted();
     },
 
-    findPaginated(query) {
+    async findPaginated(query) {
       return repo.findPaginated(query);
+    },
+
+    async getLastSeenAt(id) {
+      return repo.getLastSeenAt(id);
     },
   };
 }

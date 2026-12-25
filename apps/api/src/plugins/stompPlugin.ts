@@ -12,6 +12,10 @@ export interface StompBroker {
     headers: Record<string, string>,
     body: string
   ) => void;
+  setListeners: (listeners: {
+    onConnect: (userId: string, session: object) => void;
+    onDisconnect: (userId: string, session: object) => void;
+  }) => void;
 }
 
 export type StompHandler = (
@@ -193,9 +197,13 @@ export default fp(
       sessions.delete(session);
     };
 
+    let onConnectListener: ((userId: string, session: object) => void) | null = null;
+    let onDisconnectListener: ((userId: string, session: object) => void) | null = null;
+
     const stomp: StompBroker = {
       send(destination, headers, body) {
         const subs = subsByDest.get(destination);
+
         if (!subs) return;
         for (const sub of subs) {
           if (sub.session.socket.readyState !== 1) continue;
@@ -219,6 +227,11 @@ export default fp(
       },
       sendToUser(userId, queue, headers, body) {
         stomp.send(`/user/${userId}/queue/${queue}`, headers, body);
+      },
+
+      setListeners(listeners) {
+        onConnectListener = listeners.onConnect;
+        onDisconnectListener = listeners.onDisconnect;
       },
     };
 
@@ -296,6 +309,7 @@ export default fp(
         if (inactivityTimer) clearTimeout(inactivityTimer);
         if (session) {
           removeSession(session);
+          onDisconnectListener?.(session.userId, session);
           app.log.info({ userId: session.userId }, 'STOMP: disconnected');
         }
       };
@@ -345,6 +359,7 @@ export default fp(
               sendSockJs,
             };
             sessions.add(session);
+            onConnectListener?.(session.userId, session);
 
             // ----- negotiate heart-beat -----
             const hb = getHeader(frame.headers, 'heart-beat');
@@ -574,6 +589,11 @@ export default fp(
       });
 
       socket.on('close', cleanup);
+    });
+
+    app.addHook('onClose', async () => {
+      onConnectListener = null;
+      onDisconnectListener = null;
     });
   },
   {

@@ -11,7 +11,6 @@ import type {
   ErrorPayload,
   ConnectionPayload,
   ChatHistoryClearedResponse,
-  UserStatusPayload,
   MessageSentResponse,
 } from '@/types/websocket.types';
 import type {
@@ -27,12 +26,14 @@ import type {
   SendMessageRequest,
   TypingRequest,
   TypingResponse,
+  UserPresenceResponse,
 } from '@messenger/shared-schema';
 
 export const useWebSocketStore = defineStore('websocket', () => {
   // === State ===
   const isConnected = ref(false);
   const activeChatSubscriptions = ref<Map<string, boolean>>(new Map());
+  const activeUserStatusSubscriptions = ref<Set<string>>(new Set());
 
   // === ИСПРАВЛЕНО: хранилище для typing индикаторов (chatId -> string[]) ===
   // Используем reactive вместо ref<Map>, чтобы Vue отслеживал изменения внутри
@@ -126,6 +127,13 @@ export const useWebSocketStore = defineStore('websocket', () => {
     for (const [chatKey] of activeChatSubscriptions.value.entries()) {
       wsClient.subscribeToChat(chatKey);
       console.log(`Restored subscription to chat: ${chatKey}`);
+    }
+  };
+
+  const restoreUserStatusSubscriptions = (): void => {
+    for (const targetUserId of activeUserStatusSubscriptions.value) {
+      wsClient.subscribeToUserStatus(targetUserId);
+      console.log(`Restored status subscription for user: ${targetUserId}`);
     }
   };
 
@@ -245,6 +253,7 @@ export const useWebSocketStore = defineStore('websocket', () => {
       if (isConnected.value) {
         wsClient.subscribeToUserQueue();
         restoreChatSubscriptions();
+        restoreUserStatusSubscriptions();
         retryPendingMessages();
       }
     });
@@ -365,10 +374,10 @@ export const useWebSocketStore = defineStore('websocket', () => {
       });
     });
 
-    wsClient.on('user_status', (payload: unknown) => {
-      const data = payload as UserStatusPayload;
+    wsClient.on('user_presence', (payload: unknown) => {
+      const data = payload as UserPresenceResponse;
       console.log('🟢 User status changed:', data);
-      userStore.updateUserStatus(data.userId as string, data.status, data.lastSeen);
+      userStore.updateUserPresence(data.userId as string, data.isOnline, data.lastSeenAt);
     });
 
     wsClient.on('typing_start', (payload: unknown) => {
@@ -436,6 +445,8 @@ export const useWebSocketStore = defineStore('websocket', () => {
   };
 
   const subscribeToUserStatus = (userId: string): void => {
+    activeUserStatusSubscriptions.value.add(userId);
+
     if (!isConnected.value) {
       console.warn('WebSocket not connected, cannot subscribe to user status');
       return;
@@ -445,6 +456,8 @@ export const useWebSocketStore = defineStore('websocket', () => {
   };
 
   const unsubscribeFromUserStatus = (userId: string): void => {
+    activeUserStatusSubscriptions.value.delete(userId);
+
     if (!isConnected.value) {
       console.warn('WebSocket not connected, cannot unsubscribe from user status');
       return;
@@ -553,6 +566,7 @@ export const useWebSocketStore = defineStore('websocket', () => {
     wsClient.disconnect();
     isConnected.value = false;
     activeChatSubscriptions.value.clear();
+    activeUserStatusSubscriptions.value.clear();
     // Очистка реактивного объекта typingUsers
     Object.keys(typingUsers).forEach(key => delete typingUsers[key]);
     pendingMessages.value.clear();
@@ -584,6 +598,7 @@ export const useWebSocketStore = defineStore('websocket', () => {
     errorCallbacks.value = [];
     pendingMessages.value.clear();
     activeChatSubscriptions.value.clear();
+    activeUserStatusSubscriptions.value.clear();
     Object.keys(typingUsers).forEach(key => delete typingUsers[key]);
     console.log('WebSocketStore reset');
   };

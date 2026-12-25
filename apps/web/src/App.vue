@@ -10,7 +10,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted } from 'vue';
+import { onMounted, onUnmounted, watch } from 'vue';
 import { useWebSocketStore } from '@/stores/webSocketStore';
 import { useUserStore } from '@/stores/userStore';
 import { useSettingsStore } from '@/stores/settings';
@@ -19,13 +19,20 @@ import GalleryModal from '@/components/GalleryModal.vue';
 const wsStore = useWebSocketStore();
 const userStore = useUserStore();
 
+// Реагируем и на первоначальную загрузку (immediate: true), и на вход/выход без перезагрузки страницы
+watch(
+  () => [userStore.isAuthenticated, userStore.token] as const,
+  ([isAuth, token]) => {
+    if (isAuth && token) {
+      wsStore.init();
+    } else {
+      wsStore.disconnect();
+    }
+  },
+  { immediate: true }
+);
+
 onMounted(() => {
-  // Инициализируем WebSocket после авторизации
-  if (userStore.isAuthenticated && userStore.token) {
-    wsStore.init();
-    console.log(`WebSocket connection status`);
-  }
-  // Инициализируем стор настроек
   useSettingsStore();
 });
 

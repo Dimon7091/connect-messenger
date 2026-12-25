@@ -136,10 +136,10 @@ export const AuthResponseSchema = z.object({
 });
 
 // MARK: - Websocket
-export const UserStatusResponseSchema = z.object({
+export const UserPresencePayloadSchema = z.object({
   userId: z.string(),
-  status: z.enum(['ONLINE', 'OFFLINE', 'AWAY']),
-  lastSeen: z.string().nullable().optional(),
+  isOnline: z.boolean(),
+  lastSeenAt: z.string().nullish(),
 });
 
 export type MakeOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
@@ -154,10 +154,11 @@ export type UserPrivateResponse = z.infer<typeof UserPrivateResponseSchema>;
 export type UserAdminResponse = z.infer<typeof UserAdminResponseSchema>;
 export type UsersStatisticResponse = z.infer<typeof UsersStatisticResponseSchema>;
 export type UsersOffsetPaginationQuery = z.infer<typeof UsersOffsetPaginationQuerySchema>;
+export type UserPresenceResponse = z.infer<typeof UserPresencePayloadSchema>;
 
-// User тип для клиента
+// для клиента
 export type User = UserBaseResponse & Partial<Omit<UserPrivateResponse, keyof UserBaseResponse>>;
-export type UserStatus = z.infer<typeof UserStatusResponseSchema>;
+export type UserPresence = z.infer<typeof UserPresencePayloadSchema>;
 export type AuthRequestDto = z.infer<typeof AuthRequestSchema>;
 export type AuthResponse = z.infer<typeof AuthResponseSchema>;
 export type UsersGettingByIdsRequest = {

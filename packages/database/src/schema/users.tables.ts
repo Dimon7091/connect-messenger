@@ -24,9 +24,8 @@ export const usersTable = pgTable(
     isDeleted: boolean('is_deleted').notNull().default(false),
 
     // --- Timestamps ---
-    createdAt: timestamp('created_at', { withTimezone: false, mode: 'date' })
-      .notNull()
-      .defaultNow(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+    lastSeenAt: timestamp('last_seen_at', { withTimezone: true, mode: 'date' }).defaultNow(),
   },
   t => [
     // Индексы под пагинацию: (sortCol, id). Направление в индексе — ASC;
