@@ -26,7 +26,7 @@ export function createDeleteOwnMessagesUseCase(deps: {
           return;
         }
 
-        const lastMessage = await messageService.getLastChatMessage(request.chatId);
+        const lastMessage = await messageService.findLastChatMessage(request.chatId);
         const updatedChat = await chatService.onDeleteMessages(
           request.chatId,
           senderId,

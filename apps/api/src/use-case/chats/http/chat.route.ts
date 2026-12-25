@@ -34,8 +34,13 @@ export const chatRoutes: FastifyPluginAsync = async app => {
     userService: app.userService,
   });
   const clearChatSelfUseCase = createClearChatSelfUseCase({
-    messageService: app.messageService,
-    chatService: app.chatService,
+    tx: createDrizzleTransactionRunner({
+      db: app.db,
+      scope: tx => ({
+        chatService: app.chatService.withExecutor(tx),
+        messageService: app.messageService.withExecutor(tx),
+      }),
+    }),
   });
   const deleteChatForUserUseCase = createDeleteChatSelfUseCase({
     tx: createDrizzleTransactionRunner({

@@ -15,16 +15,15 @@ export function createDeleteChatSelfUseCase(deps: {
   return {
     async execute(chatId: bigint, userId: string): Promise<void> {
       deps.tx.run(async ({ chatService, messageService }) => {
-        const lastMessage = await messageService.getLastChatMessage(chatId);
-        if (!lastMessage) return;
-        await chatService.onDeleteDirectChatSelf(chatId, userId, lastMessage.id);
+        const lastMessage = await messageService.findLastChatMessage(chatId);
+        await chatService.onDeleteDirectChatSelf(chatId, userId, lastMessage?.id);
 
         const participants = await chatService.findChatParticipants(chatId);
 
         const currentParticipant = participants.find(p => p.userId === userId);
         const anotherParticipant = participants.find(p => p.userId !== userId);
 
-        // Если оба участника удалили чат то удаляем все чат и каскадно удаляются сообщения чата
+        // Если оба участника удалили чат то удаляем чат и каскадно удаляются сообщения чата в БД
         if (currentParticipant?.isDeleted && anotherParticipant?.isDeleted) {
           chatService.hardDeleteChat(chatId);
         }

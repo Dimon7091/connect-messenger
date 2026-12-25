@@ -10,7 +10,7 @@ export interface MessageService {
   // Методы
   createMessage(input: SendMessageDto): Promise<Message>;
   getMessageById(messageId: bigint): Promise<Message>;
-  getLastChatMessage(chatId: bigint): Promise<Message | undefined>;
+  findLastChatMessage(chatId: bigint): Promise<Message | undefined>;
   getChatHistory(params: FindMessagesParams): Promise<Message[]>;
   getLastVisibleMessage(chatId: bigint, userId: string): Promise<Message | undefined>;
   markAsDelivered(id: bigint, receiverId: string): Promise<Message | undefined>;
@@ -64,12 +64,8 @@ export const createMessageService = (messageRepo: MessageRepository): MessageSer
     },
 
     // MARK: getLastMessageById
-    async getLastChatMessage(chatId): Promise<Message> {
-      const lastMessage = await messageRepo.findLastChatMessage(chatId);
-      if (!lastMessage) {
-        throw new NotFoundError('Message with chatId', chatId.toString());
-      }
-      return lastMessage;
+    async findLastChatMessage(chatId): Promise<Message | undefined> {
+      return messageRepo.findLastChatMessage(chatId);
     },
 
     // MARK: getMessageById

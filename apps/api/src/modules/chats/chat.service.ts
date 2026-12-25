@@ -38,7 +38,7 @@ export interface ChatService {
     lastMessageAt: Date | null,
     amount: number
   ): Promise<ChatWithParticipants>;
-  onDeleteDirectChatSelf(chatId: bigint, userId: string, lastMessageId: bigint): Promise<void>;
+  onDeleteDirectChatSelf(chatId: bigint, userId: string, lastMessageId?: bigint): Promise<void>;
   hardDeleteChat(chatId: bigint): Promise<void>;
   onClearChatHistorySelf(chatId: bigint, userId: string, lastMessageId: bigint): Promise<void>;
   onMessageRead(chatId: bigint, userId: string): Promise<void>;
@@ -230,10 +230,11 @@ export const createChatService = (chatRepo: ChatRepository): ChatService => {
     },
 
     // MARK: onDeleteDirectChatSelf
-    async onDeleteDirectChatSelf(chatId, userId, lastMessageId): Promise<void> {
+    async onDeleteDirectChatSelf(chatId, userId, lastMessageId?): Promise<void> {
       await Promise.all([
         chatRepo.softDelete(chatId, userId),
-        chatRepo.clearHistory(chatId, userId, lastMessageId),
+        lastMessageId ? chatRepo.clearHistory(chatId, userId, lastMessageId) : undefined,
+        chatRepo.resetUnread(chatId, userId),
       ]);
     },
 
@@ -243,7 +244,10 @@ export const createChatService = (chatRepo: ChatRepository): ChatService => {
 
     // MARK: onClearChatHistorySelf
     async onClearChatHistorySelf(chatId, userId, lastMessageId): Promise<void> {
-      return chatRepo.clearHistory(chatId, userId, lastMessageId);
+      Promise.all([
+        chatRepo.clearHistory(chatId, userId, lastMessageId),
+        chatRepo.resetUnread(chatId, userId),
+      ]);
     },
 
     // MARK: chat or message read
