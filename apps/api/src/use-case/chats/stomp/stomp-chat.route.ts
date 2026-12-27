@@ -18,8 +18,10 @@ import { createCheckChatAccessUseCase } from './check-chat-access.use-case.js';
 import { createMessageReadUseCase } from './message-read.use-case.js';
 import { createMessageDeliveredUseCase } from './message-delivered.use-case.js';
 import { createDrizzleTransactionRunner } from '../../../infra/transaction-runner.js';
-import { AppError, ForbiddenError } from '../../../lib/errors.js';
+import { AppError } from '../../../lib/errors.js';
 import { createDeleteOwnMessagesUseCase } from './delete-own-messages.use-case.js';
+import { createSubscribeToUserPresenceUseCase } from './subscribe-to-user-presence.use-case.js';
+import { createUnsubscribeFromUserPresenceUseCase } from './unsubscribe-from-user-presence.use-case.js';
 
 function sendToUserEvent<TSchema extends z.ZodType>(
   stomp: StompBroker,
@@ -87,10 +89,17 @@ export const stompChatRoutes = fp(async (app: FastifyInstance) => {
   const deleteOwnMessagesUseCase = createDeleteOwnMessagesUseCase({
     tx: deleteOwnMessagesTx,
   });
+  const subscribeToUserPresenceUseCase = createSubscribeToUserPresenceUseCase({
+    userBlockService: app.userBlockService,
+    presenceService: app.presenceService,
+  });
+  const unsubscribeToUserPresenceUseCase = createUnsubscribeFromUserPresenceUseCase({
+    presenceService: app.presenceService,
+  });
 
   const chatHandler: StompHandler = async (rawEvent, headers, stomp) => {
-    const userId = String(headers['x-user-id'] ?? '');
-    if (!userId) {
+    const currentUserId = String(headers['x-user-id'] ?? '');
+    if (!currentUserId) {
       app.log.warn({ eventType: rawEvent.type }, 'STOMP: unauthenticated frame');
       return;
     }
@@ -102,11 +111,11 @@ export const stompChatRoutes = fp(async (app: FastifyInstance) => {
         // MARK: - Sent message
         case 'message_sent': {
           app.log.debug('STOMP: new message received');
-          const request = { ...event.payload, senderId: userId };
+          const request = { ...event.payload, senderId: currentUserId };
           const response = await sendMessageUseCase.execute(request);
 
           if (request.messageId && response) {
-            sendToUserEvent(stomp, userId, 'private', OutgoingWsSchemas.message_sent, {
+            sendToUserEvent(stomp, currentUserId, 'private', OutgoingWsSchemas.message_sent, {
               type: 'message_sent',
               payload: {
                 messageId: request.messageId,
@@ -133,7 +142,7 @@ export const stompChatRoutes = fp(async (app: FastifyInstance) => {
         // MARK: - Message delivered
         case 'message_delivered': {
           const request = event.payload;
-          const result = await messageDeliveredUseCase.execute(request.messageId, userId);
+          const result = await messageDeliveredUseCase.execute(request.messageId, currentUserId);
 
           if (result) {
             const response: MessageDeliveredResponse = {
@@ -157,7 +166,7 @@ export const stompChatRoutes = fp(async (app: FastifyInstance) => {
         // MARK: - Message read
         case 'message_read': {
           const request = event.payload;
-          const result = await messageReadUseCase.execute(request.messageId, userId);
+          const result = await messageReadUseCase.execute(request.messageId, currentUserId);
 
           if (result) {
             const response: MessageReadResponse = {
@@ -183,7 +192,7 @@ export const stompChatRoutes = fp(async (app: FastifyInstance) => {
         // MARK: - All messages read
         case 'chat_messages_read': {
           const request = event.payload;
-          const senderId = await markDirectChatReadUseCase.execute(request.chatId, userId);
+          const senderId = await markDirectChatReadUseCase.execute(request.chatId, currentUserId);
 
           if (senderId) {
             const response: AllMessagesReadResponse = {
@@ -195,7 +204,7 @@ export const stompChatRoutes = fp(async (app: FastifyInstance) => {
               payload: response,
             });
 
-            sendToUserEvent(stomp, userId, 'private', OutgoingWsSchemas.all_messages_read, {
+            sendToUserEvent(stomp, currentUserId, 'private', OutgoingWsSchemas.all_messages_read, {
               type: 'chat_messages_read',
               payload: response,
             });
@@ -208,7 +217,7 @@ export const stompChatRoutes = fp(async (app: FastifyInstance) => {
         // MARK: - Messages delete
         case 'messages_delete': {
           const request = event.payload;
-          const response = await deleteOwnMessagesUseCase.execute(request, userId);
+          const response = await deleteOwnMessagesUseCase.execute(request, currentUserId);
 
           if (response) {
             sendToUserEvent(
@@ -230,11 +239,11 @@ export const stompChatRoutes = fp(async (app: FastifyInstance) => {
         // MARK: - Typing
         case 'typing_start': {
           const request = event.payload;
-          await checkChatAccessUseCase.execute(request.chatId, userId, request.receiverId);
+          await checkChatAccessUseCase.execute(request.chatId, currentUserId, request.receiverId);
 
           const response: TypingResponse = {
             chatId: request.chatId.toString(),
-            targetUserId: userId,
+            targetUserId: currentUserId,
           };
 
           sendToUserEvent(stomp, request.receiverId, 'private', OutgoingWsSchemas.typing_start, {
@@ -246,11 +255,11 @@ export const stompChatRoutes = fp(async (app: FastifyInstance) => {
 
         case 'typing_stop': {
           const request = event.payload;
-          await checkChatAccessUseCase.execute(request.chatId, userId, request.receiverId);
+          await checkChatAccessUseCase.execute(request.chatId, currentUserId, request.receiverId);
 
           const response: TypingResponse = {
             chatId: request.chatId.toString(),
-            targetUserId: userId,
+            targetUserId: currentUserId,
           };
 
           sendToUserEvent(stomp, request.receiverId, 'private', OutgoingWsSchemas.typing_stop, {
@@ -263,18 +272,12 @@ export const stompChatRoutes = fp(async (app: FastifyInstance) => {
         // MARK: - User status subscription
         case 'user_presence_subscribe': {
           const request = event.payload;
-          const isBlocked = await app.userBlockService.isEitherBlocked(
-            userId,
+          const currentPresence = await subscribeToUserPresenceUseCase.execute(
+            currentUserId,
             request.targetUserId
           );
 
-          if (isBlocked) {
-            throw new ForbiddenError('User blocked');
-          }
-
-          const currentPresence = await app.presenceService.subscribe(userId, request.targetUserId);
-
-          sendToUserEvent(stomp, userId, 'status', OutgoingWsSchemas.user_presence, {
+          sendToUserEvent(stomp, currentUserId, 'status', OutgoingWsSchemas.user_presence, {
             type: 'user_presence',
             payload: currentPresence,
           });
@@ -283,7 +286,7 @@ export const stompChatRoutes = fp(async (app: FastifyInstance) => {
 
         case 'user_presence_unsubscribe': {
           const request = event.payload;
-          app.presenceService.unsubscribe(userId, request.targetUserId);
+          await unsubscribeToUserPresenceUseCase.execute(currentUserId, request.targetUserId);
           break;
         }
 
@@ -293,7 +296,7 @@ export const stompChatRoutes = fp(async (app: FastifyInstance) => {
         }
       }
     } catch (err) {
-      app.log.error({ err, userId, rawEvent }, 'STOMP: handler error');
+      app.log.error({ err, userId: currentUserId, rawEvent }, 'STOMP: handler error');
 
       let errorPayload: ErrorResponse;
 
@@ -315,12 +318,12 @@ export const stompChatRoutes = fp(async (app: FastifyInstance) => {
       }
 
       try {
-        sendToUserEvent(stomp, userId, 'private', OutgoingWsSchemas.error, {
+        sendToUserEvent(stomp, currentUserId, 'private', OutgoingWsSchemas.error, {
           type: 'error',
           payload: errorPayload,
         });
       } catch (sendErr) {
-        app.log.error({ sendErr, userId }, 'STOMP: failed to send error frame');
+        app.log.error({ sendErr, userId: currentUserId }, 'STOMP: failed to send error frame');
       }
     }
   };
