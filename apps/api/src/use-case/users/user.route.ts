@@ -3,6 +3,7 @@ import {
   UpdateUserSchema,
   UserAdminResponseSchema,
   UserBaseResponseSchema,
+  UserBlockedResponseSchema,
   UserIdParamsSchema,
   UserNameQuerySchema,
   UserPrivateResponseSchema,
@@ -10,6 +11,7 @@ import {
   UsersOffsetPaginationAdminResponse,
   UsersOffsetPaginationQuerySchema,
   UsersStatisticResponseSchema,
+  UserUnblockResponseSchema,
 } from '@messenger/shared-schema';
 import { createUpdateUserUseCase } from './update-user.use-case.js';
 import { createGetCurrentUserUseCase } from './get-current-user.use-case.js';
@@ -21,17 +23,42 @@ import z from 'zod';
 import { createSearchUsersUseCase } from './search-users.use-case.js';
 import { createGetUsersByIdsUseCase } from './get-users-by-ids.use-case.js';
 import { createGetPaginatedUsersUseCase } from './get-paginated-users.use-case.js';
+import { create } from 'node:domain';
+import { createBlockUserUseCase } from './block-user.use-case.js';
+import { createGetBlackListUseCase } from './get-black-list.use-case.js';
+import { createDrizzleTransactionRunner } from '../../infra/transaction-runner.js';
+import { createUnblockUserUseCase } from './unblock-user.use-case.js';
 
 export const userRoutes: FastifyPluginAsync = async app => {
   // Инициализируем нужные Use Cases, передавая зависимости из Fastify
   const updateUserUseCase = createUpdateUserUseCase({ userService: app.userService });
-  const getCurrentUserUseCase = createGetCurrentUserUseCase({ userService: app.userService });
+  const getCurrentUserUseCase = createGetCurrentUserUseCase({
+    userService: app.userService,
+    userBlockService: app.userBlockService,
+  });
   const getUsersByIdsUseCase = createGetUsersByIdsUseCase({ userService: app.userService });
   const getPaginatedUsersUseCase = createGetPaginatedUsersUseCase({ userService: app.userService });
   const getUsersStatisticUseCase = createGetUsersStatisticUseCase({ userService: app.userService });
   const deleteUserSelfUseCase = createDeleteUserSelfUseCase({ userService: app.userService });
   const deleteUserByAdminUseCase = createDeleteUserByAdminUseCase({ userService: app.userService });
   const searchUsersUseCase = createSearchUsersUseCase({ userService: app.userService });
+  const blockUserUseCase = createBlockUserUseCase({
+    tx: createDrizzleTransactionRunner({
+      db: app.db,
+      scope: tx => ({
+        userBlockService: app.userBlockService.withExecutor(tx),
+      }),
+    }),
+  });
+  const getBlackListUseCase = createGetBlackListUseCase({ userBlockService: app.userBlockService });
+  const unblockedUserUseCase = createUnblockUserUseCase({
+    tx: createDrizzleTransactionRunner({
+      db: app.db,
+      scope: tx => ({
+        userBlockService: app.userBlockService.withExecutor(tx),
+      }),
+    }),
+  });
 
   // Защищенные маршруты
   await app.register(async protectedRoute => {
@@ -40,7 +67,7 @@ export const userRoutes: FastifyPluginAsync = async app => {
     // Приводим app к типу, который понимает Zod-провайдер
     const typedRoute = protectedRoute.withTypeProvider<ZodTypeProvider>();
 
-    // POST
+    // MARK: - POST
     // Мягкое удаление admin эндпоинт
     typedRoute.post(
       '/:id/anonymize',
@@ -72,7 +99,24 @@ export const userRoutes: FastifyPluginAsync = async app => {
       }
     );
 
-    // GET
+    // Блокировка пользователя
+    typedRoute.post(
+      '/me/blacklist/:id',
+      {
+        schema: {
+          params: UserIdParamsSchema,
+          response: { 200: UserBlockedResponseSchema },
+        },
+      },
+      async (request, reply) => {
+        const currentUserId = request.user.sub;
+        const { id } = request.params;
+        const response = await blockUserUseCase.execute(currentUserId, id);
+        return reply.code(200).send(response);
+      }
+    );
+
+    // MARK: - GET
     // получение текущего пользователя
     typedRoute.get(
       '/me',
@@ -84,6 +128,19 @@ export const userRoutes: FastifyPluginAsync = async app => {
       async (request, reply) => {
         const userId = request.user.sub;
         const response = await getCurrentUserUseCase.execute(userId);
+        return reply.code(200).send(response);
+      }
+    );
+
+    // Получить заблокированных пользователей
+    typedRoute.get(
+      '/me/blacklist',
+      {
+        schema: { response: { 200: z.array(UserBaseResponseSchema) } },
+      },
+      async (request, reply) => {
+        const userId = request.user.sub;
+        const response = await getBlackListUseCase.execute(userId);
         return reply.code(200).send(response);
       }
     );
@@ -135,7 +192,7 @@ export const userRoutes: FastifyPluginAsync = async app => {
       }
     );
 
-    // PATCH обновление текущего пользователя
+    // MARK: - PATCH обновление текущего пользователя
     typedRoute.patch(
       '/me',
       {
@@ -151,7 +208,7 @@ export const userRoutes: FastifyPluginAsync = async app => {
       }
     );
 
-    // DELETE
+    // MARK: - DELETE
 
     // Мягкое удаление своего аккаунта
     typedRoute.delete('/me', async (request, reply) => {
@@ -159,5 +216,22 @@ export const userRoutes: FastifyPluginAsync = async app => {
       await deleteUserSelfUseCase.execute(userId);
       return reply.code(204).send();
     });
+
+    // Блокировка пользователя
+    typedRoute.delete(
+      '/me/blacklist/:id',
+      {
+        schema: {
+          params: UserIdParamsSchema,
+          response: { 200: UserUnblockResponseSchema },
+        },
+      },
+      async (request, reply) => {
+        const currentUserId = request.user.sub;
+        const { id } = request.params;
+        const response = await unblockedUserUseCase.execute(currentUserId, id);
+        return reply.code(200).send(response);
+      }
+    );
   });
 };

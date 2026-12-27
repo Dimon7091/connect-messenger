@@ -9,9 +9,9 @@ import {
 import type { HashService } from '../plugins/hash.plugin.js';
 import { createHmac, randomBytes } from 'node:crypto';
 import { invitationsTable } from '@messenger/database';
-import { chatsTable } from '../../../../packages/database/src/schema/chats.table.js';
-import { chatParticipantsTable } from '../../../../packages/database/src/schema/chat-participants.table.js';
-import { messagesTable } from '../../../../packages/database/src/schema/messages.table.js';
+import { chatsTable } from '../../../../packages/database/src/schema/index.js';
+import { chatParticipantsTable } from '../../../../packages/database/src/schema/index.js';
+import { messagesTable } from '../../../../packages/database/src/schema/index.js';
 
 export function signFakeJwt(payload: object, secret: string): string {
   const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');

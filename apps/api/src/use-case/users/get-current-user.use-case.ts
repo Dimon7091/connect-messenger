@@ -6,28 +6,21 @@ import type {
   UserPrivateResponse,
   UsersOffsetPaginationQuery,
 } from '@messenger/shared-schema';
+import type { UserBlockService } from '../../modules/user-blocks/user-block.service.js';
 
 export interface GetUserUseCase {
   userService: UserService;
 }
 
-export function createGetCurrentUserUseCase(deps: { userService: UserService }) {
-  // ==============================================
-  // TODO: временная заглушка для недостающих полей UserAdminResponse
-  // ==============================================
-  function toAdminResponse(user: PublicUser): UserAdminResponse {
-    return {
-      ...user,
-      lastSeen: user.createdAt,
-      status: 'OFFLINE',
-    };
-  }
-
+export function createGetCurrentUserUseCase(deps: {
+  userService: UserService;
+  userBlockService: UserBlockService;
+}) {
   return {
-    async execute(id: string): Promise<UserPrivateResponse> {
-      const user = await deps.userService.getById(id);
-      // TODO: временная заглушка черного списка
-      return { blackListIds: [], ...user };
+    async execute(userId: string): Promise<UserPrivateResponse> {
+      const user = await deps.userService.getById(userId);
+      const ids = await deps.userBlockService.getBlockedIds(userId);
+      return { blackListIds: ids, ...user };
     },
   };
 }

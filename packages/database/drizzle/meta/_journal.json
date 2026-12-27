@@ -43,6 +43,13 @@
       "when": 1798027319125,
       "tag": "0005_pale_tyger_tiger",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798216883417,
+      "tag": "0006_noisy_scrambler",
+      "breakpoints": true
     }
   ]
 }

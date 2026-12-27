@@ -24,6 +24,7 @@ import { messagePlugin } from './modules/messages/message.plugin.js';
 import stompPlugin from './plugins/stompPlugin.js';
 import { stompChatRoutes } from './use-case/chats/stomp/stomp-chat.route.js';
 import { presencePlugin } from './modules/presence/presence.plugin.js';
+import { userBlockPlugin } from './modules/user-blocks/user-block.plugin.js';
 
 export interface AppOptions {
   logger?: boolean | object;
@@ -101,6 +102,7 @@ export async function buildApp(options: AppOptions = {}) {
   await app.register(invitePlugin);
   await app.register(chatPlugin);
   await app.register(messagePlugin);
+  await app.register(userBlockPlugin);
 
   // Сиды — только в режиме разработки
   if (app.config.NODE_ENV === 'development') {

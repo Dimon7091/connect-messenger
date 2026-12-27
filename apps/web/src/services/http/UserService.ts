@@ -62,7 +62,7 @@ class UserService {
 
   /** Добавить в черный список пользователя */
   async addToBlackList(userId: string): Promise<UserBlockedResponse> {
-    const response = await httpClient.post<UserBlockedResponse>(`/v1/users/me/blacklist`);
+    const response = await httpClient.post<UserBlockedResponse>(`/v1/users/me/blacklist/${userId}`);
     return response.data!;
   }
 

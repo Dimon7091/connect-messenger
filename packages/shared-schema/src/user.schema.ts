@@ -89,12 +89,12 @@ export const UserAdminResponseSchema = UserBaseResponseSchema.extend({
   createdAt: z.coerce.date(),
 });
 
-export const UserToBlacklistSchema = z.object({
-  id: z.string(),
-});
-
 export const UserBlockedResponseSchema = z.object({
   blockedUserId: z.string(),
+});
+
+export const UserUnblockResponseSchema = z.object({
+  unblockedUserId: z.string(),
 });
 
 export const UsersStatisticResponseSchema = z.object({
@@ -147,8 +147,8 @@ export type MakeOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>
 // MARK: - DTO
 export type CreateUserDto = z.infer<typeof CreateUserSchema>;
 export type UpdateUserDto = z.infer<typeof UpdateUserSchema>;
-export type UserToBlacklistDto = z.infer<typeof UserToBlacklistSchema>;
 export type UserBlockedResponse = z.infer<typeof UserBlockedResponseSchema>;
+export type UserUnblockedResponse = z.infer<typeof UserUnblockResponseSchema>;
 export type UserBaseResponse = z.infer<typeof UserBaseResponseSchema>;
 export type UserPrivateResponse = z.infer<typeof UserPrivateResponseSchema>;
 export type UserAdminResponse = z.infer<typeof UserAdminResponseSchema>;
