@@ -399,6 +399,7 @@ export const useWebSocketStore = defineStore('websocket', () => {
         const pending = pendingMessages.value.get(data.messageId)!;
         pendingMessages.value.delete(data.messageId);
         messageStore.updateMessageId(pending.message.chatId, data.messageId, data.serverMessageId);
+        messageStore.updateMessageStatus(pending.message.chatId, data.serverMessageId, 'SENT');
         if (data.chatId && data.timestamp) {
           chatStore.updateChatLocally(data.chatId, { lastMessageAt: data.timestamp });
         }

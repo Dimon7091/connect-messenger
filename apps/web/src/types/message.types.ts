@@ -8,7 +8,7 @@ export interface Message {
   text: string;
   timestamp: string; // По умолчанию NOW()
   createdAt: string;
-  status: 'SENT' | 'DELIVERED' | 'READ' | 'FAILED';
+  status: 'INITIALIZED' | 'SENT' | 'DELIVERED' | 'READ' | 'FAILED';
   deletedAt?: Date | null;
   attachments?: Attachment[];
   replyToId?: string | null;

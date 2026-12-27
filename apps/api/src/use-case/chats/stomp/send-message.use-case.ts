@@ -3,7 +3,8 @@ import type { ChatService } from '../../../modules/chats/chat.service.js';
 import type { MessageService } from '../../../modules/messages/message.service.js';
 import type { TransactionRunner } from '../../../infra/transaction-runner.js';
 import type { UserService } from '../../../modules/users/user.service.js';
-import { NotFoundError } from '../../../lib/errors.js';
+import { ForbiddenError, NotFoundError } from '../../../lib/errors.js';
+import type { UserBlockService } from '../../../modules/user-blocks/user-block.service.js';
 
 // Внутри транзакции нужны только сервисы, которые участвуют в записи/блокировках
 interface SendMessageTxServices {
@@ -19,9 +20,20 @@ export function createSendMessageUseCase(deps: {
   tx: TransactionRunner<SendMessageTxServices>;
   messageService: MessageService;
   userService: UserService;
+  userBlockService: UserBlockService;
 }): SendMessageUseCase {
   return {
     async execute(input) {
+      // Проверка блокировки между пользователями
+      const isBlocked = await deps.userBlockService.isEitherBlocked(
+        input.senderId,
+        input.receiverId
+      );
+
+      if (isBlocked) {
+        throw new ForbiddenError('User blocked');
+      }
+
       // Атомарная запись: только критичные для консистентности операции
       const { newMessage, updatedChat, receiverId } = await deps.tx.run(
         async ({ chatService, messageService }) => {

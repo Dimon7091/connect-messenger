@@ -18,7 +18,7 @@ import { createCheckChatAccessUseCase } from './check-chat-access.use-case.js';
 import { createMessageReadUseCase } from './message-read.use-case.js';
 import { createMessageDeliveredUseCase } from './message-delivered.use-case.js';
 import { createDrizzleTransactionRunner } from '../../../infra/transaction-runner.js';
-import { AppError } from '../../../lib/errors.js';
+import { AppError, ForbiddenError } from '../../../lib/errors.js';
 import { createDeleteOwnMessagesUseCase } from './delete-own-messages.use-case.js';
 
 function sendToUserEvent<TSchema extends z.ZodType>(
@@ -49,6 +49,7 @@ export const stompChatRoutes = fp(async (app: FastifyInstance) => {
     tx: sendMessageTx,
     messageService: app.messageService,
     userService: app.userService,
+    userBlockService: app.userBlockService,
   });
 
   const markDirectChatReadTx = createDrizzleTransactionRunner({
@@ -65,6 +66,7 @@ export const stompChatRoutes = fp(async (app: FastifyInstance) => {
 
   const checkChatAccessUseCase = createCheckChatAccessUseCase({
     chatService: app.chatService,
+    userBlockService: app.userBlockService,
   });
   const messageReadUseCase = createMessageReadUseCase({
     messageService: app.messageService,
@@ -103,7 +105,7 @@ export const stompChatRoutes = fp(async (app: FastifyInstance) => {
           const request = { ...event.payload, senderId: userId };
           const response = await sendMessageUseCase.execute(request);
 
-          if (request.messageId) {
+          if (request.messageId && response) {
             sendToUserEvent(stomp, userId, 'private', OutgoingWsSchemas.message_sent, {
               type: 'message_sent',
               payload: {
@@ -261,6 +263,15 @@ export const stompChatRoutes = fp(async (app: FastifyInstance) => {
         // MARK: - User status subscription
         case 'user_presence_subscribe': {
           const request = event.payload;
+          const isBlocked = await app.userBlockService.isEitherBlocked(
+            userId,
+            request.targetUserId
+          );
+
+          if (isBlocked) {
+            throw new ForbiddenError('User blocked');
+          }
+
           const currentPresence = await app.presenceService.subscribe(userId, request.targetUserId);
 
           sendToUserEvent(stomp, userId, 'status', OutgoingWsSchemas.user_presence, {

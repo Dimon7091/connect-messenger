@@ -337,6 +337,7 @@ const formattedLastSeen = computed(() => {
 });
 
 const statusDisplayText = computed(() => {
+  if (!formattedLastSeen.value) return 'был(а) давно'
   if (isCompanionTyping.value) return 'печатает';
   if (companionStatus.value === 'ONLINE') return 'онлайн';
   if (formattedLastSeen.value) return formattedLastSeen.value;
@@ -503,7 +504,7 @@ const sendMessage = async (text: string, replyToId?: string, attachments?: Attac
       replyContext,
       timestamp: new Date().toISOString(),
       createdAt: new Date().toISOString(),
-      status: 'SENT',
+      status: 'INITIALIZED',
       deletedAt: null,
     };
 

@@ -49,6 +49,8 @@ export const userRoutes: FastifyPluginAsync = async app => {
         userBlockService: app.userBlockService.withExecutor(tx),
       }),
     }),
+    presenceService: app.presenceService,
+    stomp: app.stomp,
   });
   const getBlackListUseCase = createGetBlackListUseCase({ userBlockService: app.userBlockService });
   const unblockedUserUseCase = createUnblockUserUseCase({
