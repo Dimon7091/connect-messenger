@@ -7,10 +7,10 @@ export interface PresenceService {
   unsubscribe(subscriberId: string, targetUserId: string): void;
   onSessionConnected(userId: string, sessionRef: object): void;
   onSessionDisconnected(userId: string, sessionRef: object): void;
-  getUserPresence(userId: string, dbLastSeenAt: Date | null): UserPresenceResponse;
+  getUserPresence(userId: string): Promise<UserPresenceResponse>;
   getUsersPresenceMap(
     users: Array<{ id: string; lastSeenAt: Date | null }>
-  ): Map<string, UserPresenceResponse>;
+  ): Promise<Map<string, UserPresenceResponse>>;
   destroy(): void;
 }
 
@@ -203,9 +203,9 @@ export function createPresenceService(deps: {
     },
 
     // Для HTTP-эндпоинтов (список чатов, профиль)
-    getUserPresence(userId: string, dbLastSeenAt: Date | null): UserPresenceResponse {
+    async getUserPresence(userId: string): Promise<UserPresenceResponse> {
       const isOnline = (activeSessions.get(userId)?.size ?? 0) > 0;
-      const cachedDate = lastSeenCache.get(userId) ?? dbLastSeenAt;
+      const cachedDate = lastSeenCache.get(userId) ?? (await deps.getUserLastSeenFromDb(userId));
 
       return {
         userId,
@@ -214,12 +214,12 @@ export function createPresenceService(deps: {
       };
     },
 
-    getUsersPresenceMap(
-      users: Array<{ id: string; lastSeenAt: Date | null }>
-    ): Map<string, UserPresenceResponse> {
+    async getUsersPresenceMap(
+      users: Array<{ id: string }>
+    ): Promise<Map<string, UserPresenceResponse>> {
       const result = new Map<string, UserPresenceResponse>();
       for (const u of users) {
-        result.set(u.id, this.getUserPresence(u.id, u.lastSeenAt));
+        result.set(u.id, await this.getUserPresence(u.id));
       }
       return result;
     },

@@ -73,7 +73,6 @@ export const UserBaseResponseSchema = z.object({
   avatarUrl: z.string().nullable().optional(),
   avatarThumbUrl: z.string().nullable().optional(),
   isDeleted: z.boolean(),
-  isBanned: z.boolean(),
 });
 
 export const UserPrivateResponseSchema = UserBaseResponseSchema.extend({

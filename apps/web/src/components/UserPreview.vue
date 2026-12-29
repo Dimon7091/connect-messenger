@@ -19,11 +19,7 @@
         />
         <span v-else>{{ initials }}</span>
       </div>
-      <!-- Индикатор онлайн/офлайн -->
-      <div
-        class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-500 rounded-full border-2 border-white dark:border-gray-800"
-        title="В сети"
-      ></div>
+
     </div>
 
     <div class="flex-1 min-w-0 border-b border-b-gray-200 dark:border-b-gray-700 pb-3">
@@ -39,7 +35,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { User } from '@messenger/shared';
+import type { User } from '@messenger/shared-schema';
 import { getAvatarGradient, getInitialsFromName } from '@/utils/avatarGradient';
 
 const props = defineProps<{
@@ -52,15 +48,15 @@ const emit = defineEmits<{
 
 // Отображаемое имя (приоритет: firstName + lastName, firstName, userName)
 const displayName = computed(() => {
-  const firstName = props.user.profile?.firstName;
-  const lastName = props.user.profile?.lastName;
+  const firstName = props.user.firstName;
+  const lastName = props.user?.lastName;
   if (firstName && lastName) return `${firstName} ${lastName}`;
   if (firstName) return firstName;
   return props.user.userName;
 });
 
 // Ссылка на аватар (предпочтительно миниатюра, затем оригинал)
-const avatarUrl = computed(() => props.user.profile?.avatarThumbUrl || null);
+const avatarUrl = computed(() => props.user.avatarThumbUrl || null);
 
 // Градиент для аватара (если нет картинки)
 const avatarGradientClass = computed(() => {
@@ -70,8 +66,8 @@ const avatarGradientClass = computed(() => {
 
 // Инициалы (через утилиту)
 const initials = computed(() => {
-  const firstName = props.user.profile?.firstName;
-  const lastName = props.user.profile?.lastName;
+  const firstName = props.user.firstName;
+  const lastName = props.user?.lastName;
   let name = '';
   if (firstName && lastName) name = `${firstName} ${lastName}`;
   else if (firstName) name = firstName;

@@ -87,6 +87,7 @@ import { useUserStore } from '@/stores/userStore';
 const router = useRouter();
 const searchQuery = ref('');
 const searchResults = ref<User[]>([]);
+
 const loading = ref(false);
 const userStore = useUserStore();
 
@@ -125,6 +126,7 @@ const handleSearch = () => {
     try {
       const results = await userService.searchUsers(searchQuery.value.trim());
       searchResults.value = results;
+
     } catch (error) {
       console.error('Ошибка поиска:', error);
       searchResults.value = [];

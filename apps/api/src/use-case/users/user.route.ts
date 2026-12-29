@@ -40,7 +40,9 @@ export const userRoutes: FastifyPluginAsync = async app => {
   const getUsersStatisticUseCase = createGetUsersStatisticUseCase({ userService: app.userService });
   const deleteUserSelfUseCase = createDeleteUserSelfUseCase({ userService: app.userService });
   const deleteUserByAdminUseCase = createDeleteUserByAdminUseCase({ userService: app.userService });
-  const searchUsersUseCase = createSearchUsersUseCase({ userService: app.userService });
+  const searchUsersUseCase = createSearchUsersUseCase({
+    userService: app.userService,
+  });
   const blockUserUseCase = createBlockUserUseCase({
     tx: createDrizzleTransactionRunner({
       db: app.db,
