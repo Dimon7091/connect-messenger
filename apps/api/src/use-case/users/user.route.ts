@@ -1,7 +1,6 @@
 import type { FastifyPluginAsync } from 'fastify';
 import {
   UpdateUserSchema,
-  UserAdminResponseSchema,
   UserBaseResponseSchema,
   UserBlockedResponseSchema,
   UserIdParamsSchema,
@@ -13,7 +12,7 @@ import {
   UsersStatisticResponseSchema,
   UserUnblockResponseSchema,
 } from '@messenger/shared-schema';
-import { createUpdateUserUseCase } from './update-user.use-case.js';
+
 import { createGetCurrentUserUseCase } from './get-current-user.use-case.js';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { createDeleteUserSelfUseCase } from './delete-user-self.use-case.js';
@@ -23,11 +22,11 @@ import z from 'zod';
 import { createSearchUsersUseCase } from './search-users.use-case.js';
 import { createGetUsersByIdsUseCase } from './get-users-by-ids.use-case.js';
 import { createGetPaginatedUsersUseCase } from './get-paginated-users.use-case.js';
-import { create } from 'node:domain';
 import { createBlockUserUseCase } from './block-user.use-case.js';
 import { createGetBlackListUseCase } from './get-black-list.use-case.js';
 import { createDrizzleTransactionRunner } from '../../infra/transaction-runner.js';
 import { createUnblockUserUseCase } from './unblock-user.use-case.js';
+import { createUpdateUserUseCase } from './update-user.use-case.js';
 
 export const userRoutes: FastifyPluginAsync = async app => {
   // Инициализируем нужные Use Cases, передавая зависимости из Fastify

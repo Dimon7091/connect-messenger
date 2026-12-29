@@ -1,7 +1,7 @@
 // modules/user-blocks/user-block.service.ts
 import type { DbInstance } from '@messenger/database';
 import type { BlockedUserItem, UserBlockRepository } from './user-block.repository.js';
-import { ConflictError } from '../../lib/errors.js';
+import { BadRequestError, ConflictError } from '../../lib/errors.js';
 
 type DbOrTx = Parameters<UserBlockRepository['withExecutor']>[0];
 
@@ -82,7 +82,7 @@ export function createUserBlockService(
 
     async blockUser(blockerId: string, blockedId: string): Promise<string> {
       if (blockerId === blockedId) {
-        throw new ConflictError('Cannot block yourself');
+        throw new BadRequestError('Cannot block yourself');
       }
 
       await repo.block(blockerId, blockedId);
