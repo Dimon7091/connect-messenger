@@ -89,7 +89,6 @@ export const chatRoutes: FastifyPluginAsync = async app => {
         return reply.code(200).send(response);
       }
     );
-
     // ----- Маршруты сообщений -----
 
     // GET /chats/:chatId/messages — Получить историю сообщений

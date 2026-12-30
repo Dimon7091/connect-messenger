@@ -1,6 +1,5 @@
 import { httpClient } from './HttpClient';
 import type { Chat } from '@/types';
-import type { User } from '@messenger/shared-schema';
 
 class ChatService {
   async getChats(): Promise<Chat[]> {
@@ -31,16 +30,6 @@ class ChatService {
 
   async clearChatHistory(chatId: string): Promise<void> {
     await httpClient.delete(`/v1/chats/${chatId}/clear`);
-  }
-
-  async getChatByParticipants(
-    participantId1: string,
-    participantId2: string
-  ): Promise<Chat | undefined> {
-    const response = await httpClient.get<Chat>(
-      `/v1/chats/participants?id1=${participantId1}&id2=${participantId2}`
-    );
-    return response.data;
   }
 
   async addParticipant(chatId: string, userId: string): Promise<Chat> {

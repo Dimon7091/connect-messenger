@@ -83,6 +83,7 @@ import UserPreview from '@/components/UserPreview.vue';
 import { userService } from '@/services/http/UserService';
 import type { User } from '@messenger/shared-schema';
 import { useUserStore } from '@/stores/userStore';
+import { useChatStore } from '@/stores/chatStore';
 
 const router = useRouter();
 const searchQuery = ref('');
@@ -90,17 +91,30 @@ const searchResults = ref<User[]>([]);
 
 const loading = ref(false);
 const userStore = useUserStore();
+const chatStore = useChatStore();
+const currentUserId = userStore.user?.id;
 
 let debounceTimer: ReturnType<typeof setTimeout>;
 
-const openChat = (user: User) => {
+const openChat = async (user: User) => {
+  const chat = chatStore.findLocalChatByParticipant(currentUserId!, user.id);
   userStore.updateUserInCache(user.id, user);
-  router.push({
-    path: `/chats/new`,
-    query: {
-      companionId: user.id,
-    },
-  });
+
+  if (chat) {
+      router.push({
+        path: `/chats/${chat.id}`,
+        query: {
+          companionId: user.id,
+        },
+      });
+    } else {
+    router.push({
+      path: `/chats/new`,
+      query: {
+        companionId: user.id,
+      },
+    });
+  }
 };
 
 watch(searchQuery, newValue => {

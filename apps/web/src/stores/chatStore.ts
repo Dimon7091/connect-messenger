@@ -40,6 +40,19 @@ export const useChatStore = defineStore('chat', () => {
     return pending?.chat;
   };
 
+  const findLocalChatByParticipant = (
+    participant1: string,
+    participant2: string
+  ): Chat | undefined => {
+    const chat = chats.value.find(
+      chat =>
+        chat.type === 'DIRECT' &&
+        chat.participants.includes(participant1) &&
+        chat.participants.includes(participant2)
+    );
+    return chat;
+  };
+
   const getUnreadCountByChatId = (chatId: string): number => {
     const chat = getChatById(chatId);
     return chat?.unreadCount ?? 0;
@@ -112,20 +125,6 @@ export const useChatStore = defineStore('chat', () => {
       return await chatService.createOrGetDirectChat(companionId);
     } catch (err) {
       console.error('Ошибка создания/получения чата:', err);
-      throw err;
-    }
-  };
-
-  const getChatByParticipants = async (
-    participant1: string,
-    participant2: string
-  ): Promise<Chat | undefined> => {
-    try {
-      const chat = await chatService.getChatByParticipants(participant1, participant2);
-      if (!chat) console.warn('Чат не найден для участников:', participant1, participant2);
-      return chat;
-    } catch (err) {
-      console.error('Ошибка получения чата:', err);
       throw err;
     }
   };
@@ -287,6 +286,7 @@ export const useChatStore = defineStore('chat', () => {
     // Геттеры
     getUnreadCountByChatId,
     getLastMessageByChatId,
+    findLocalChatByParticipant,
     allChats,
     sortedChats,
     directChats,

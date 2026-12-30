@@ -207,27 +207,22 @@ const currentUserId = computed(() => userStore.user?.id?.toString() || '');
 const companionId = ref<string>('');
 
 const resolveCompanionId = (): string => {
-  // 1. Query
+  // Query
   const fromQuery = route.query.companionId;
   if (typeof fromQuery === 'string' && fromQuery) return fromQuery;
 
-  const chat = currentChat.value as any;
+  const chat = currentChat.value as Chat;
   const me = currentUserId.value;
   if (!chat || !me) return '';
 
-  // 2. Явное поле
-  if (chat.companionId != null && chat.companionId !== '') {
-    return String(chat.companionId);
-  }
-
-  // 3. Participants (с поддержкой разных имён полей и форматов)
-  const list: any[] | undefined =
-    chat.participants ?? chat.users ?? chat.members ?? chat.participantIds ?? chat.userIds;
+  // Participants (с поддержкой разных имён полей и форматов)
+  const list: string[] | undefined =
+    chat.participants
 
   if (Array.isArray(list)) {
     for (const p of list) {
       const pid =
-        p == null ? null : typeof p === 'object' ? (p.id ?? p.userId ?? p.user?.id ?? null) : p;
+        p == null ? null : p;
       if (pid == null) continue;
       if (String(pid) !== String(me)) return String(pid);
     }
@@ -573,32 +568,8 @@ const loadChatFromUrl = async (): Promise<boolean> => {
   const chatId = route.params.chatId as string;
   const isNew = !chatId || chatId === 'new';
 
-  // 2. Для нового чата — companionId может прийти из query.
-  //    Пробуем найти существующий диалог по участникам.
-  if (isNew) {
-    const queryCompanionId =
-      typeof route.query.companionId === 'string' ? route.query.companionId : '';
-
-    if (queryCompanionId && currentUserId.value) {
-      try {
-        const exist = await chatService.getChatByParticipants(
-          currentUserId.value,
-          queryCompanionId
-        );
-        if (exist) {
-          await router.replace({ path: `/chats/${exist.id}`, query: route.query });
-          currentChat.value = exist;
-          chatStore.addChat(exist);
-          await wsStore.waitForConnection();
-          wsStore.subscribeToChat(exist.id);
-          await loadHistory();
-        }
-      } catch (e) {
-        console.error('[ChatView] getChatByParticipants failed:', e);
-      }
-    }
-  } else {
-    // 3. Существующий чат — грузим из стора, иначе с бэка.
+  // Если чат не новый то грузим из стора
+  if (!isNew) {
     let chat = chatStore.getChatById(chatId);
     if (!chat) {
       try {
@@ -616,7 +587,7 @@ const loadChatFromUrl = async (): Promise<boolean> => {
     }
   }
 
-  // 4. Резолвим companionId (query → participants)
+  // Резолвим companionId (query → participants)
   companionId.value = resolveCompanionId();
   if (!companionId.value) {
     console.warn(
@@ -625,10 +596,10 @@ const loadChatFromUrl = async (): Promise<boolean> => {
     return false;
   }
 
-  // 5. Грузим собеседника (кэш → API) и дожидаемся
+  // Грузим собеседника (кэш → API) и дожидаемся
   await loadCompanionUser(companionId.value);
 
-  // 6. Подписка на статус собеседника
+  // Подписка на статус собеседника
   if (wsStore.isConnected) {
     wsStore.subscribeToUserStatus(companionId.value);
   } else {
@@ -636,7 +607,7 @@ const loadChatFromUrl = async (): Promise<boolean> => {
     wsStore.subscribeToUserStatus(companionId.value);
   }
 
-  // 7. WS-обработчики и таймер lastSeen
+  // WS-обработчики и таймер lastSeen
   unsubscribeWebSocket = setupWebSocketHandlers();
 
   if (timeUpdateInterval) clearInterval(timeUpdateInterval);
@@ -737,7 +708,7 @@ const closeMenu = () => {
 
 // ==================== WebSocket обработчики ====================
 const setupWebSocketHandlers = () => {
-  const handler = (message: Message) => {};
+  const handler = () => {};
   wsStore.onMessageNew(handler);
   return () => wsStore.offMessageNew(handler);
 };

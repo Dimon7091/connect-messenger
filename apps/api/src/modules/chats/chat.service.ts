@@ -1,4 +1,4 @@
-import type { Chat, ChatParticipant, ChatWithParticipants } from '@messenger/database';
+import type { ChatParticipant, ChatWithParticipants } from '@messenger/database';
 import type { ChatRepository } from './chat.repository.js';
 import { ConflictError, ForbiddenError, NotFoundError } from '../../lib/errors.js';
 
