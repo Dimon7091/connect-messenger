@@ -11,15 +11,16 @@ export interface PresenceService {
   getUsersPresenceMap(
     users: Array<{ id: string; lastSeenAt: Date | null }>
   ): Promise<Map<string, UserPresenceResponse>>;
+  getOnlineUsersCount(): Promise<number>;
   destroy(): void;
 }
 
-export function createPresenceService(deps: {
+export const createPresenceService = (deps: {
   updateLastSeenInDb: (userId: string, lastSeenAt: Date) => Promise<void>;
   getUserLastSeenFromDb: (userId: string) => Promise<Date | null>;
   getStomp: () => StompBroker;
   onError?: (err: unknown, context: string) => void;
-}) {
+}): PresenceService => {
   // 1. Кэш активных STOMP-сессий: userId -> Set<session>
   const activeSessions = new Map<string, Set<object>>();
   // 2. Кэш последнего времени в сети: userId -> Date
@@ -224,6 +225,10 @@ export function createPresenceService(deps: {
       return result;
     },
 
+    async getOnlineUsersCount(): Promise<number> {
+      return activeSessions.size;
+    },
+
     destroy(): void {
       for (const timer of offlineTimers.values()) {
         clearTimeout(timer);
@@ -235,4 +240,4 @@ export function createPresenceService(deps: {
       targetsBySubscriber.clear();
     },
   };
-}
+};

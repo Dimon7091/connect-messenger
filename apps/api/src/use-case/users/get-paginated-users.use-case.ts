@@ -5,20 +5,19 @@ import type {
   UserAdminResponse,
   UsersOffsetPaginationQuery,
 } from '@messenger/shared-schema';
+import type { PresenceService } from '../../modules/presence/presence.service.js';
 
-export interface GetUserUseCase {
+export function createGetPaginatedUsersUseCase(deps: {
   userService: UserService;
-}
+  presenceService: PresenceService;
+}) {
+  async function setPresence(user: PublicUser): Promise<UserAdminResponse> {
+    const presence = await deps.presenceService.getUserPresence(user.id);
 
-export function createGetPaginatedUsersUseCase(deps: { userService: UserService }) {
-  // ==============================================
-  // TODO: временная заглушка для недостающих полей UserAdminResponse
-  // ==============================================
-  function toAdminResponse(user: PublicUser): UserAdminResponse {
     return {
       ...user,
-      lastSeenAt: user.createdAt.toISOString(),
-      isOnline: false,
+      lastSeenAt: presence.lastSeenAt ?? user.createdAt.toISOString(),
+      isOnline: presence.isOnline,
     };
   }
 
@@ -28,8 +27,13 @@ export function createGetPaginatedUsersUseCase(deps: { userService: UserService 
     ): Promise<PaginatedResponse<UserAdminResponse>> {
       const result = await deps.userService.findPaginated(query);
 
-      const adminUsers = result.items.map(toAdminResponse);
-      return { items: adminUsers, meta: result.meta };
+      const users: UserAdminResponse[] = [];
+      for (const user of result.items) {
+        const withPresence = await setPresence(user);
+        users.push(withPresence);
+      }
+
+      return { items: users, meta: result.meta };
     },
   };
 }

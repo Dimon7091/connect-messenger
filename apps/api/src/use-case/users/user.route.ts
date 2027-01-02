@@ -38,8 +38,14 @@ export const userRoutes: FastifyPluginAsync = async app => {
     userBlockService: app.userBlockService,
   });
   const getUsersByIdsUseCase = createGetUsersByIdsUseCase({ userService: app.userService });
-  const getPaginatedUsersUseCase = createGetPaginatedUsersUseCase({ userService: app.userService });
-  const getUsersStatisticUseCase = createGetUsersStatisticUseCase({ userService: app.userService });
+  const getPaginatedUsersUseCase = createGetPaginatedUsersUseCase({
+    userService: app.userService,
+    presenceService: app.presenceService,
+  });
+  const getUsersStatisticUseCase = createGetUsersStatisticUseCase({
+    userService: app.userService,
+    presenceService: app.presenceService,
+  });
   const deleteUserSelfUseCase = createDeleteUserSelfUseCase({ userService: app.userService });
   const deleteUserByAdminUseCase = createDeleteUserByAdminUseCase({
     tx: createDrizzleTransactionRunner({

@@ -1,18 +1,15 @@
+import type { PresenceService } from '../../modules/presence/presence.service.js';
 import type { UserService } from '../../modules/users/index.js';
 import type { UsersStatisticResponse } from '@messenger/shared-schema';
 
-export interface GetUserUseCase {
+export function createGetUsersStatisticUseCase(deps: {
   userService: UserService;
-}
-
-export function createGetUsersStatisticUseCase(deps: { userService: UserService }) {
+  presenceService: PresenceService;
+}) {
   return {
     async execute(): Promise<UsersStatisticResponse> {
       const total = await deps.userService.countAllUsers();
-      // ==============================================
-      // TODO: Временная заглушка для онлайн статистики
-      // ==============================================
-      const online = 1;
+      const online = await deps.presenceService.getOnlineUsersCount();
       const deleted = await deps.userService.countDeletedUsers();
       const active = total - deleted;
       const result: UsersStatisticResponse = {
