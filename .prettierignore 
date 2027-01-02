@@ -1,5 +1,7 @@
 node_modules
 dist
 build
-coverage
 .next
+.turbo
+coverage
+pnpm-lock.yaml
