@@ -64,7 +64,7 @@
               :disabled="!hasActiveFilters"
               class="w-full md:w-auto h-11 px-6 bg-blue-500 hover:bg-blue-600 disabled:bg-gray-300 disabled:hover:bg-gray-300 disabled:cursor-not-allowed text-white rounded-lg font-bold text-sm transition-all duration-200 hover:scale-105 active:scale-95 shadow-md hover:shadow-lg flex items-center justify-center gap-2"
             >
-             Сбросить фильтры
+              Сбросить фильтры
             </button>
           </div>
         </div>
@@ -101,59 +101,89 @@
       </div>
 
       <!-- MARK: toolbar -->
-      <div class="flex items-center flex-wrap gap-x-3 gap-y-1 px-5 py-2 bg-white border-b border-gray-100">
+      <div
+        class="flex items-center flex-wrap gap-x-3 gap-y-1 px-5 py-2 bg-white border-b border-gray-100"
+      >
         <!-- Счётчик найденных пользователей -->
         <div class="flex items-baseline gap-1.5 text-sm shrink-0">
-          <span class="text-gray-600">Найдено пользователей:</span>
-          <span class="text-lg font-bold text-blue-500 tabular-nums">{{ usersStore.totalElements }}</span>
+          <span class="text-gray-600">Всего пользователей:</span>
+          <span class="font-semibold text-blue-500 tabular-nums">{{
+            usersStore.totalElements
+          }}</span>
         </div>
 
         <!-- Статистика (чипсы) -->
         <template v-if="!statStore.isLoading && statStore.totalUsers > 0">
-          <span class="text-gray-300 mx-1 shrink-0">|</span>
+          <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+            <span class="hidden sm:inline text-gray-300 dark:text-gray-600 select-none">|</span>
 
-          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-50/50 text-blue-700 text-xs font-semibold whitespace-nowrap">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-              <circle cx="9" cy="7" r="4" />
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-            </svg>
-            <span class="tabular-nums">{{ statStore.totalUsers }}</span>
-          </span>
+            <!-- Всего пользователей -->
+            <div
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100/80 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs transition-all hover:shadow-xs"
+              title="Общее количество зарегистрированных пользователей"
+            >
+              <span class="text-slate-500 dark:text-slate-400 font-medium">Всего:</span>
+              <span class="font-bold text-slate-800 dark:text-slate-100 tabular-nums">
+                {{ statStore.totalUsers }}
+              </span>
+            </div>
 
-          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-green-50/50 text-green-700 text-xs font-semibold whitespace-nowrap">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <path d="M16 21v-2a4 4 0 0 0-4-4H5.5a4 4 0 0 0-4 4v2" />
-              <circle cx="9" cy="7" r="4" />
-              <polyline points="16 3 19 6 23 2" />
-            </svg>
-            <span class="tabular-nums">{{ statStore.activeUsers }}</span>
-          </span>
+            <!-- Активные -->
+            <div
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/60 text-xs transition-all hover:shadow-xs"
+              title="Активные учетные записи"
+            >
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span class="text-slate-600 dark:text-slate-300 font-medium">Активных:</span>
+              <span class="font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                {{ statStore.activeUsers }}
+              </span>
+              <span class="text-[11px] text-emerald-600/80 dark:text-emerald-400/70 tabular-nums">
+                ({{ Math.round((statStore.activeUsers / statStore.totalUsers) * 100) }}%)
+              </span>
+            </div>
 
-          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-red-50/50 text-red-600 text-xs font-semibold whitespace-nowrap">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <polyline points="3 6 5 6 20 6" />
-              <path d="M18 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-              <line x1="10" y1="11" x2="10" y2="17" />
-            </svg>
-            <span class="tabular-nums">{{ statStore.deletedUsers }}</span>
-          </span>
+            <!-- Онлайн (с пульсирующим индикатором) -->
+            <div
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-50/70 dark:bg-sky-950/40 border border-sky-200/70 dark:border-sky-800/60 text-xs transition-all hover:shadow-xs"
+              title="Пользователи в сети прямо сейчас"
+            >
+              <span class="relative flex h-2 w-2">
+                <span
+                  v-if="statStore.onlineUsers > 0"
+                  class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"
+                ></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-sky-500"></span>
+              </span>
+              <span class="text-slate-600 dark:text-slate-300 font-medium">Онлайн:</span>
+              <span class="font-bold text-sky-700 dark:text-sky-400 tabular-nums">
+                {{ statStore.onlineUsers }}
+              </span>
+            </div>
 
-          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-50/50 text-amber-700 text-xs font-semibold whitespace-nowrap">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-              <circle cx="9" cy="7" r="4" />
-              <circle cx="9" cy="7" r="2" fill="currentColor" />
-            </svg>
-            <span class="tabular-nums">{{ statStore.onlineUsers }}</span>
-          </span>
+            <!-- Удаленные -->
+            <div
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50/70 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-800/60 text-xs transition-all hover:shadow-xs"
+              title="Удаленные или заблокированные аккаунты"
+            >
+              <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+              <span class="text-slate-600 dark:text-slate-300 font-medium">Удаленных:</span>
+              <span class="font-bold text-rose-700 dark:text-rose-400 tabular-nums">
+                {{ statStore.deletedUsers }}
+              </span>
+              <span class="text-[11px] text-rose-600/80 dark:text-rose-400/70 tabular-nums">
+                ({{ Math.round((statStore.deletedUsers / statStore.totalUsers) * 100) }}%)
+              </span>
+            </div>
+          </div>
         </template>
 
         <!-- Скелетон статистики -->
         <span
           v-else-if="statStore.isLoading"
           class="inline-flex items-center gap-1 px-4 py-1 rounded-md bg-gray-100 animate-pulse text-transparent text-xs"
-        >loading</span>
+          >loading</span
+        >
 
         <!-- Кнопка обновления -->
         <button
@@ -230,7 +260,13 @@
                       @error="markAvatarFailed(user.id)"
                     />
                     <span v-else-if="isDeleted(user)">
-                      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <svg
+                        width="28"
+                        height="28"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        aria-hidden="true"
+                      >
                         <g
                           stroke="#FFFFFF"
                           stroke-width="2"
@@ -307,7 +343,13 @@
                     </svg>
                   </span>
                   <span v-if="isDeleted(user)" title="Удалён">
-                    <svg viewBox="0 0 24 24" width="26" height="26" fill="#EF4444" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="26"
+                      height="26"
+                      fill="#EF4444"
+                      aria-hidden="true"
+                    >
                       <path
                         d="M16 9v10H8V9h8m-1.5-6h-5l-1 1H5v2h14V4h-3.5l-1-1zM18 7H6v12c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7z"
                       />
@@ -331,7 +373,7 @@
                       user.isOnline === true ? 'animate-pulse' : '',
                     ]"
                   ></span>
-                  {{ user.isOnline ? 'online' : 'offline'}}
+                  {{ user.isOnline ? 'online' : 'offline' }}
                 </span>
               </td>
 
@@ -364,7 +406,9 @@
                       d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
                     ></path>
                   </svg>
-                  <span v-if="hasActiveFilters">Ничего не найдено. Попробуйте изменить фильтры.</span>
+                  <span v-if="hasActiveFilters"
+                    >Ничего не найдено. Попробуйте изменить фильтры.</span
+                  >
                   <span v-else>Пользователи отсутствуют</span>
                   <button
                     v-if="hasActiveFilters"
@@ -445,24 +489,24 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
-import { useUsersStore } from '@/stores/usersStore'
-import { useStatisticsStore } from '@/stores/usersStatisticStore'
-import SortIcon from '@/components/ui/SortIcon.vue'
-import { getAvatarGradient, getInitialsFromName } from '@/utils/avatarGradient'
-import type { UserAdminResponse } from '@messenger/shared-schema'
-import UserDetailsModal from '@/components/modals/UserDetailsModal.vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
+import { useUsersStore } from '@/stores/usersStore';
+import { useStatisticsStore } from '@/stores/usersStatisticStore';
+import SortIcon from '@/components/ui/SortIcon.vue';
+import { getAvatarGradient, getInitialsFromName } from '@/utils/avatarGradient';
+import type { UserAdminResponse } from '@messenger/shared-schema';
+import UserDetailsModal from '@/components/modals/UserDetailsModal.vue';
 
-const usersStore = useUsersStore()
-const statStore = useStatisticsStore()
+const usersStore = useUsersStore();
+const statStore = useStatisticsStore();
 
 // MARK: types
-type SortField = 'firstName' | 'userName' | 'status' | 'lastSeen' | 'createdAt'
+type SortField = 'firstName' | 'userName' | 'status' | 'lastSeen' | 'createdAt';
 
 interface ColumnDef {
-  field: SortField
-  label: string
-  last?: boolean
+  field: SortField;
+  label: string;
+  last?: boolean;
 }
 
 const columns: ColumnDef[] = [
@@ -471,105 +515,105 @@ const columns: ColumnDef[] = [
   { field: 'status', label: 'Статус' },
   { field: 'lastSeen', label: 'Дата посещения' },
   { field: 'createdAt', label: 'Дата регистрации', last: true },
-]
+];
 
 // MARK: search
-const searchInput = ref(usersStore.searchQuery)
-let searchTimeout: ReturnType<typeof setTimeout> | null = null
+const searchInput = ref(usersStore.searchQuery);
+let searchTimeout: ReturnType<typeof setTimeout> | null = null;
 
-watch(searchInput, (value) => {
-  if (searchTimeout) clearTimeout(searchTimeout)
+watch(searchInput, value => {
+  if (searchTimeout) clearTimeout(searchTimeout);
   searchTimeout = setTimeout(() => {
-    usersStore.setSearchQuery(value)
-  }, 500)
-})
+    usersStore.setSearchQuery(value);
+  }, 500);
+});
 
 watch(
   () => usersStore.searchQuery,
-  (value) => {
-    if (value !== searchInput.value) searchInput.value = value
-  },
-)
+  value => {
+    if (value !== searchInput.value) searchInput.value = value;
+  }
+);
 
 const clearSearch = () => {
-  searchInput.value = ''
-  if (searchTimeout) clearTimeout(searchTimeout)
-  usersStore.setSearchQuery('')
-}
+  searchInput.value = '';
+  if (searchTimeout) clearTimeout(searchTimeout);
+  usersStore.setSearchQuery('');
+};
 
 onUnmounted(() => {
-  if (searchTimeout) clearTimeout(searchTimeout)
-})
+  if (searchTimeout) clearTimeout(searchTimeout);
+});
 
 // MARK: filters
 const handleStatusChange = () => {
-  usersStore.setStatusFilter(usersStore.statusFilter)
-}
+  usersStore.setStatusFilter(usersStore.statusFilter);
+};
 
 const handleSort = (field: SortField) => {
-  usersStore.setSort(field)
-}
+  usersStore.setSort(field);
+};
 
 const handleReset = () => {
-  if (searchTimeout) clearTimeout(searchTimeout)
-  searchInput.value = ''
-  usersStore.resetFilters()
-}
+  if (searchTimeout) clearTimeout(searchTimeout);
+  searchInput.value = '';
+  usersStore.resetFilters();
+};
 
 // MARK: pagination
 const pageItems = computed<(number | '...')[]>(() => {
-  const total = usersStore.totalPages
-  const current = usersStore.currentPage
-  if (total <= 1) return total === 1 ? [1] : []
+  const total = usersStore.totalPages;
+  const current = usersStore.currentPage;
+  if (total <= 1) return total === 1 ? [1] : [];
 
-  const radius = 1
-  const pages = new Set<number>([1, total])
+  const radius = 1;
+  const pages = new Set<number>([1, total]);
   for (let p = current - radius; p <= current + radius; p++) {
-    if (p >= 1 && p <= total) pages.add(p)
+    if (p >= 1 && p <= total) pages.add(p);
   }
-  const sorted = [...pages].sort((a, b) => a - b)
-  const result: (number | '...')[] = []
+  const sorted = [...pages].sort((a, b) => a - b);
+  const result: (number | '...')[] = [];
   for (let i = 0; i < sorted.length; i++) {
-    if (i > 0 && sorted[i]! - sorted[i - 1]! > 1) result.push('...')
-    result.push(sorted[i]!)
+    if (i > 0 && sorted[i]! - sorted[i - 1]! > 1) result.push('...');
+    result.push(sorted[i]!);
   }
-  return result
-})
+  return result;
+});
 
 const ariaSort = (field: SortField): 'ascending' | 'descending' | 'none' => {
-  if (usersStore.sortBy !== field) return 'none'
-  return usersStore.sortOrder === 'asc' ? 'ascending' : 'descending'
-}
+  if (usersStore.sortBy !== field) return 'none';
+  return usersStore.sortOrder === 'asc' ? 'ascending' : 'descending';
+};
 
 const hasActiveFilters = computed(
-  () => !!searchInput.value || !!usersStore.statusFilter || !!usersStore.sortBy,
-)
+  () => !!searchInput.value || !!usersStore.statusFilter || !!usersStore.sortBy
+);
 
 // MARK: avatars
-const failedAvatars = ref<Set<string>>(new Set())
+const failedAvatars = ref<Set<string>>(new Set());
 
 const markAvatarFailed = (id: string) => {
-  failedAvatars.value = new Set(failedAvatars.value).add(id)
-}
+  failedAvatars.value = new Set(failedAvatars.value).add(id);
+};
 
 const avatarInitialsForAvatar = (user: UserAdminResponse) => {
-  if (!user) return ''
-  return getInitialsFromName(usersStore.getFullName(user))
-}
+  if (!user) return '';
+  return getInitialsFromName(usersStore.getFullName(user));
+};
 
 const getAvatarThumbUrl = (user: UserAdminResponse): string | null => {
-  return user?.avatarThumbUrl || null
-}
+  return user?.avatarThumbUrl || null;
+};
 
 const avatarGradientClass = (userId: string) => {
-  return userId ? getAvatarGradient(userId) : 'bg-gradient-to-br from-gray-500 to-gray-700'
-}
+  return userId ? getAvatarGradient(userId) : 'bg-gradient-to-br from-gray-500 to-gray-700';
+};
 
 // MARK: utils
 const formatDate = (dateString?: string) => {
-  if (!dateString) return '—'
-  const date = new Date(dateString)
-  if (Number.isNaN(date.getTime())) return '—'
+  if (!dateString) return '—';
+  const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) return '—';
   return new Intl.DateTimeFormat('ru-RU', {
     day: '2-digit',
     month: '2-digit',
@@ -578,44 +622,43 @@ const formatDate = (dateString?: string) => {
     minute: '2-digit',
   })
     .format(date)
-    .replace(',', '')
-}
+    .replace(',', '');
+};
 
-const isAdmin = (user: UserAdminResponse) => user?.role === 'admin'
-const isDeleted = (user: UserAdminResponse | null | undefined): boolean =>
-  user?.isDeleted === true
+const isAdmin = (user: UserAdminResponse) => user?.role === 'admin';
+const isDeleted = (user: UserAdminResponse | null | undefined): boolean => user?.isDeleted === true;
 
 const handlReloadUserTable = () => {
-  usersStore.fetchUsers()
-}
+  usersStore.fetchUsers();
+};
 
 // MARK: modal
-const showModal = ref(false)
-const selectedUser = ref<UserAdminResponse | null>(null)
+const showModal = ref(false);
+const selectedUser = ref<UserAdminResponse | null>(null);
 
 const openUserDetails = (user: UserAdminResponse) => {
-  selectedUser.value = user
-  showModal.value = true
-}
+  selectedUser.value = user;
+  showModal.value = true;
+};
 
 const closeModal = () => {
-  showModal.value = false
-  selectedUser.value = null
-}
+  showModal.value = false;
+  selectedUser.value = null;
+};
 
 const handleUpdateUser = (updatedUser: UserAdminResponse) => {
-  selectedUser.value = updatedUser
-}
+  selectedUser.value = updatedUser;
+};
 
 onMounted(() => {
-  usersStore.fetchUsers()
+  usersStore.fetchUsers();
 
   // Инициализация статистики пользователей
-  const token = localStorage.getItem('token')
+  const token = localStorage.getItem('token');
   if (token) {
-    statStore.init()
+    statStore.init();
   }
-})
+});
 </script>
 
 <style scoped>
