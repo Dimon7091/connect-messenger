@@ -11,20 +11,23 @@
           v-model="form.userName"
           type="text"
           placeholder="ivan123"
-          class="peer w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors dark:bg-gray-700 dark:text-white"
+          class="peer w-full rounded-md border px-3 py-2 transition-colors focus:ring-2
+            focus:ring-blue-500 focus:outline-none dark:bg-gray-700 dark:text-white"
           :class="[
             errors.username
               ? 'border-red-500 focus:ring-red-500'
-              : 'border-gray-300 dark:border-gray-600 focus:border-blue-500',
+              : 'border-gray-300 focus:border-blue-500 dark:border-gray-600',
           ]"
         />
         <div
-          class="absolute left-0 top-full mt-1 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-gray-900 rounded shadow-lg opacity-0 peer-focus:opacity-100 transition-opacity pointer-events-none z-10"
+          class="pointer-events-none absolute top-full left-0 z-10 mt-1 rounded bg-gray-800 px-2
+            py-1 text-xs text-white opacity-0 shadow-lg transition-opacity peer-focus:opacity-100
+            dark:bg-gray-900"
         >
           Только латинские буквы (a-z), цифры (0-9), точки, дефисы, подчёркивания
         </div>
       </div>
-      <span v-if="errors.username" class="text-sm text-red-500 block">{{ errors.username }}</span>
+      <span v-if="errors.username" class="block text-sm text-red-500">{{ errors.username }}</span>
     </div>
 
     <!-- Пароль -->
@@ -38,20 +41,23 @@
           v-model="form.password"
           type="password"
           placeholder="******"
-          class="peer w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors dark:bg-gray-700 dark:text-white"
+          class="peer w-full rounded-md border px-3 py-2 transition-colors focus:ring-2
+            focus:ring-blue-500 focus:outline-none dark:bg-gray-700 dark:text-white"
           :class="[
             errors.password
               ? 'border-red-500 focus:ring-red-500'
-              : 'border-gray-300 dark:border-gray-600 focus:border-blue-500',
+              : 'border-gray-300 focus:border-blue-500 dark:border-gray-600',
           ]"
         />
         <div
-          class="absolute left-0 top-full mt-1 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-gray-900 rounded shadow-lg opacity-0 peer-focus:opacity-100 transition-opacity pointer-events-none z-10"
+          class="pointer-events-none absolute top-full left-0 z-10 mt-1 rounded bg-gray-800 px-2
+            py-1 text-xs text-white opacity-0 shadow-lg transition-opacity peer-focus:opacity-100
+            dark:bg-gray-900"
         >
           Минимум 8 символов
         </div>
       </div>
-      <span v-if="errors.password" class="text-sm text-red-500 block">{{ errors.password }}</span>
+      <span v-if="errors.password" class="block text-sm text-red-500">{{ errors.password }}</span>
     </div>
 
     <!-- Подтверждение пароля -->
@@ -68,20 +74,23 @@
           v-model="form.confirmPassword"
           type="password"
           placeholder="******"
-          class="peer w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors dark:bg-gray-700 dark:text-white"
+          class="peer w-full rounded-md border px-3 py-2 transition-colors focus:ring-2
+            focus:ring-blue-500 focus:outline-none dark:bg-gray-700 dark:text-white"
           :class="[
             errors.confirmPassword
               ? 'border-red-500 focus:ring-red-500'
-              : 'border-gray-300 dark:border-gray-600 focus:border-blue-500',
+              : 'border-gray-300 focus:border-blue-500 dark:border-gray-600',
           ]"
         />
         <div
-          class="absolute left-0 top-full mt-1 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-gray-900 rounded shadow-lg opacity-0 peer-focus:opacity-100 transition-opacity pointer-events-none z-10"
+          class="pointer-events-none absolute top-full left-0 z-10 mt-1 rounded bg-gray-800 px-2
+            py-1 text-xs text-white opacity-0 shadow-lg transition-opacity peer-focus:opacity-100
+            dark:bg-gray-900"
         >
           Должен совпадать с паролем
         </div>
       </div>
-      <span v-if="errors.confirmPassword" class="text-sm text-red-500 block">{{
+      <span v-if="errors.confirmPassword" class="block text-sm text-red-500">{{
         errors.confirmPassword
       }}</span>
     </div>
@@ -99,18 +108,17 @@
         aria-required="true"
         :aria-invalid="!!errors.firstName"
         aria-describedby="firstName-error"
-        class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 transition-colors dark:bg-gray-700 dark:text-white"
+        class="w-full rounded-md border px-3 py-2 transition-colors focus:ring-2 focus:outline-none
+          dark:bg-gray-700 dark:text-white"
         :class="[
           errors.firstName
             ? 'border-red-500 focus:ring-red-500'
-            : 'border-gray-300 dark:border-gray-600 focus:border-blue-500 focus:ring-blue-500',
+            : 'border-gray-300 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600',
         ]"
       />
-      <span
-        v-if="errors.firstName"
-        id="firstName-error"
-        class="text-sm text-red-500 block"
-      >{{ errors.firstName }}</span>
+      <span v-if="errors.firstName" id="firstName-error" class="block text-sm text-red-500">{{
+        errors.firstName
+      }}</span>
     </div>
 
     <!-- Фамилия (опционально) -->
@@ -123,23 +131,27 @@
         v-model="form.lastName"
         type="text"
         placeholder="Иванов"
-        class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors dark:bg-gray-700 dark:text-white"
+        class="w-full rounded-md border border-gray-300 px-3 py-2 transition-colors focus:ring-2
+          focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700
+          dark:text-white"
       />
     </div>
 
     <button
       type="submit"
       :disabled="isLoading"
-      class="w-full bg-blue-600 text-lg text-white py-2 rounded-md hover:bg-blue-700 transition-colors disabled:bg-blue-400 disabled:cursor-not-allowed font-medium"
+      class="w-full rounded-md bg-blue-600 py-2 text-lg font-medium text-white transition-colors
+        hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-400"
     >
       {{ isLoading ? 'Регистрация...' : 'Зарегистрироваться' }}
     </button>
 
     <div
       v-if="submitErrors.length > 0"
-      class="flex bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 p-3 rounded-md text-sm border border-red-200 dark:border-red-800"
+      class="flex rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600
+        dark:border-red-800 dark:bg-red-900/20 dark:text-red-400"
     >
-      <ul class="list-disc list-outside pl-5 text-left w-full space-y-1">
+      <ul class="w-full list-outside list-disc space-y-1 pl-5 text-left">
         <li v-for="(error, index) in submitErrors" :key="index" class="error-item">
           {{ error }}
         </li>

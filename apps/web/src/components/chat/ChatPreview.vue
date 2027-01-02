@@ -2,21 +2,23 @@
   <!-- Контейнер чата -->
   <div
     @click="handleClick"
-    class="flex items-center gap-3 p-3 cursor-pointer shadow-xs hover:bg-gray-50 dark:hover:bg-gray-800 transition"
+    class="flex cursor-pointer items-center gap-3 p-3 shadow-xs transition hover:bg-gray-50
+      dark:hover:bg-gray-800"
   >
     <!-- Аватар с индикатором статуса -->
-    <div class="shrink-0 relative">
+    <div class="relative shrink-0">
       <!-- Сам аватар -->
       <div
         :class="[
-          'w-14 h-14 rounded-full backdrop-blur-sm flex items-center justify-center shadow-xl text-white font-bold text-xl uppercase',
+          `flex h-14 w-14 items-center justify-center rounded-full text-xl font-bold text-white
+          uppercase shadow-xl backdrop-blur-sm`,
           avatarGradientClass,
         ]"
       >
         <img
           v-if="avatarThumbUrl"
           :src="avatarThumbUrl"
-          class="w-full h-full rounded-full object-cover"
+          class="h-full w-full rounded-full object-cover"
           alt="avatar"
         />
         <span v-else-if="isDeleted">
@@ -45,14 +47,15 @@
       <!-- Индикатор статуса (только для DIRECT чатов и когда онлайн) -->
       <div
         v-if="chat.type === 'DIRECT' && companion && isOnline"
-        class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full border-2 border-white dark:border-gray-900 bg-green-500"
+        class="absolute right-0 bottom-0 h-3.5 w-3.5 rounded-full border-2 border-white bg-green-500
+          dark:border-gray-900"
       ></div>
     </div>
 
     <!-- Блок сообщения / статуса печатания -->
-    <div class="flex-1 min-w-0 border-b-gray-200 dark:border-b-gray-700 pb-3">
+    <div class="min-w-0 flex-1 border-b-gray-200 pb-3 dark:border-b-gray-700">
       <div>
-        <h3 class="font-medium text-black dark:text-white text-lg truncate">
+        <h3 class="truncate text-lg font-medium text-black dark:text-white">
           {{ displayName }}
         </h3>
       </div>
@@ -61,12 +64,12 @@
           <div v-if="isCompanionTyping" class="typing-status">
             печатает<span class="typing-dots"></span>
           </div>
-          <p v-else class="text-md text-gray-600 dark:text-gray-400 truncate">
+          <p v-else class="text-md truncate text-gray-600 dark:text-gray-400">
             {{ lastMessageText || 'Нет сообщений' }}
           </p>
         </div>
         <div v-else class="flex flex-row">
-          <p class="dark:text-gray-400 pr-2 text-red-600">Заблокирован</p>
+          <p class="pr-2 text-red-600 dark:text-gray-400">Заблокирован</p>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="#ff5959">
             <path
               d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"
@@ -77,14 +80,15 @@
     </div>
 
     <!-- Блок с временем, непрочитанными и тремя точками -->
-    <div class="flex items-center gap-2 shrink-0">
-      <div class="flex flex-col items-end gap-1 min-h-14">
-        <span class="text-sm font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap">
+    <div class="flex shrink-0 items-center gap-2">
+      <div class="flex min-h-14 flex-col items-end gap-1">
+        <span class="text-sm font-medium whitespace-nowrap text-gray-500 dark:text-gray-400">
           {{ formattedTime }}
         </span>
         <div
           v-if="unreadCount > 0"
-          class="bg-blue-500 text-white text-sm font-bold rounded-full min-w-6 h-6 flex items-center justify-center"
+          class="flex h-6 min-w-6 items-center justify-center rounded-full bg-blue-500 text-sm
+            font-bold text-white"
         >
           <span class="leading-none">{{ unreadCount }}</span>
         </div>
@@ -93,7 +97,7 @@
       <!-- Кнопка меню -->
       <button
         @click.stop="handleMenuClick"
-        class="rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition"
+        class="rounded-full transition hover:bg-gray-200 dark:hover:bg-gray-700"
         title="Настройки чата"
       >
         <svg
@@ -102,7 +106,7 @@
           viewBox="0 0 24 24"
           stroke-width="1.5"
           stroke="currentColor"
-          class="w-8 h-8 text-gray-400 dark:text-gray-400"
+          class="h-8 w-8 text-gray-400 dark:text-gray-400"
         >
           <path
             stroke-linecap="round"

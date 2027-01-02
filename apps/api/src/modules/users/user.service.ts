@@ -4,7 +4,7 @@ import type {
   UsersOffsetPaginationQuery,
 } from '@messenger/shared-schema';
 import type { PublicUser, RowUser, UserRole } from '@messenger/database';
-import type { UserRepository } from './user.repository.js';
+import type { UserRepository, UsersDbStats } from './user.repository.js';
 import { ConflictError, NotFoundError } from '../../lib/errors.js';
 import type { NewUser } from '@messenger/database';
 
@@ -32,8 +32,7 @@ export interface UserService {
   isUserExistById(id: string): Promise<boolean>;
   isUserExistByUserName(userName: string): Promise<boolean>;
   hasAdmin(): Promise<boolean>;
-  countAllUsers(): Promise<number>;
-  countDeletedUsers(): Promise<number>;
+  getStats(): Promise<UsersDbStats>;
   findPaginated(query: UsersOffsetPaginationQuery): Promise<PaginatedResponse<PublicUser>>;
   getLastSeenAt(id: string): Promise<Date | null>;
 }
@@ -205,12 +204,8 @@ export function createUserService(
       return await repo.hasAdmin();
     },
 
-    async countAllUsers() {
-      return repo.countAll();
-    },
-
-    async countDeletedUsers() {
-      return repo.countDeleted();
+    async getStats() {
+      return repo.getStats();
     },
 
     async findPaginated(query) {

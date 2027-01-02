@@ -12,18 +12,20 @@
       <div v-if="chat" class="absolute inset-0 z-50" @click.self="close">
         <div class="absolute inset-0 bg-black/20"></div>
         <div
-          class="absolute top-0 left-0 right-0 bg-white dark:bg-gray-800 shadow-lg border-b border-gray-200 dark:border-gray-700"
+          class="absolute top-0 right-0 left-0 border-b border-gray-200 bg-white shadow-lg
+            dark:border-gray-700 dark:bg-gray-800"
           @click.stop
         >
           <div
-            class="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-700"
+            class="flex items-center justify-between border-b border-gray-100 px-4 py-3
+              dark:border-gray-700"
           >
             <span class="text-lg font-semibold text-gray-800 dark:text-white"
               >Действия с чатом</span
             >
             <button
               @click="close"
-              class="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+              class="rounded-full p-1 transition hover:bg-gray-100 dark:hover:bg-gray-700"
               title="Закрыть"
             >
               <svg
@@ -32,7 +34,7 @@
                 viewBox="0 0 24 24"
                 stroke-width="1.5"
                 stroke="currentColor"
-                class="w-7 h-7 text-gray-500 dark:text-gray-400"
+                class="h-7 w-7 text-gray-500 dark:text-gray-400"
               >
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
@@ -41,7 +43,8 @@
           <div class="flex flex-col py-2">
             <!-- Удалить чат (урна) -->
             <button
-              class="flex items-center gap-3 px-4 py-3 text-left text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+              class="flex items-center gap-3 px-4 py-3 text-left text-gray-700 transition
+                hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
               @click="openConfirmDelete"
             >
               <svg
@@ -50,7 +53,7 @@
                 viewBox="0 0 24 24"
                 stroke-width="1.5"
                 stroke="currentColor"
-                class="w-6 h-6 text-gray-700 dark:text-gray-300"
+                class="h-6 w-6 text-gray-700 dark:text-gray-300"
               >
                 <path
                   stroke-linecap="round"
@@ -63,10 +66,11 @@
 
             <!-- Очистить историю (веник) -->
             <button
-              class="flex items-center gap-3 px-4 py-3 text-left text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+              class="flex items-center gap-3 px-4 py-3 text-left text-gray-700 transition
+                hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
               @click="openConfirmClearHistory"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" class="w-6 h-6">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" class="h-6 w-6">
                 <rect width="256" height="256" fill="none" />
                 <path
                   d="M112,224a95.2,95.2,0,0,1-29-48"
@@ -101,7 +105,8 @@
 
             <!-- Отключить звук (динамик) -->
             <button
-              class="flex items-center gap-3 px-4 py-3 text-left text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+              class="flex items-center gap-3 px-4 py-3 text-left text-gray-700 transition
+                hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
               @click="handleMute"
             >
               <svg
@@ -110,7 +115,7 @@
                 viewBox="0 0 24 24"
                 stroke-width="1.5"
                 stroke="currentColor"
-                class="w-6 h- text-gray-700 dark:text-gray-300"
+                class="h- w-6 text-gray-700 dark:text-gray-300"
               >
                 <path
                   stroke-linecap="round"
@@ -123,7 +128,8 @@
 
             <!-- Закрепить чат (гвоздик) -->
             <button
-              class="flex items-center gap-3 px-4 py-3 text-left text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+              class="flex items-center gap-3 px-4 py-3 text-left text-gray-700 transition
+                hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
               @click="handlePin"
             >
               <svg
@@ -132,7 +138,7 @@
                 viewBox="0 0 24 24"
                 stroke-width="1.5"
                 stroke="currentColor"
-                class="w-6 h-6 text-gray-700 dark:text-gray-300"
+                class="h-6 w-6 text-gray-700 dark:text-gray-300"
               >
                 <path
                   stroke-linecap="round"
@@ -168,23 +174,24 @@
       >
         <div class="absolute inset-0 bg-black/40"></div>
         <div
-          class="relative bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-sm w-full mx-4 p-6"
+          class="relative mx-4 w-full max-w-sm rounded-lg bg-white p-6 shadow-xl dark:bg-gray-800"
           @click.stop
         >
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Удалить чат?</h3>
-          <p class="text-gray-600 dark:text-gray-300 mb-6">
+          <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Удалить чат?</h3>
+          <p class="mb-6 text-gray-600 dark:text-gray-300">
             Вы уверены, что хотите удалить этот чат? Восстановить его будет невозможно.
           </p>
           <div class="flex justify-end gap-3">
             <button
               @click="closeConfirmDelete"
-              class="px-4 py-2 rounded-md text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+              class="rounded-md px-4 py-2 text-gray-700 transition hover:bg-gray-100
+                dark:text-gray-300 dark:hover:bg-gray-700"
             >
               Отмена
             </button>
             <button
               @click="proceedDelete"
-              class="px-4 py-2 rounded-md bg-red-600 text-white hover:bg-red-700 transition"
+              class="rounded-md bg-red-600 px-4 py-2 text-white transition hover:bg-red-700"
             >
               Удалить
             </button>
@@ -209,25 +216,26 @@
       >
         <div class="absolute inset-0 bg-black/40"></div>
         <div
-          class="relative bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-sm w-full mx-4 p-6"
+          class="relative mx-4 w-full max-w-sm rounded-lg bg-white p-6 shadow-xl dark:bg-gray-800"
           @click.stop
         >
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">
             Очистить историю?
           </h3>
-          <p class="text-gray-600 dark:text-gray-300 mb-6">
+          <p class="mb-6 text-gray-600 dark:text-gray-300">
             Все сообщения в этом чате будут удалены. Действие необратимо.
           </p>
           <div class="flex justify-end gap-3">
             <button
               @click="closeConfirmClearHistory"
-              class="px-4 py-2 rounded-md text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+              class="rounded-md px-4 py-2 text-gray-700 transition hover:bg-gray-100
+                dark:text-gray-300 dark:hover:bg-gray-700"
             >
               Отмена
             </button>
             <button
               @click="proceedClearHistory"
-              class="px-4 py-2 rounded-md bg-red-600 text-white hover:bg-red-700 transition"
+              class="rounded-md bg-red-600 px-4 py-2 text-white transition hover:bg-red-700"
             >
               Очистить
             </button>

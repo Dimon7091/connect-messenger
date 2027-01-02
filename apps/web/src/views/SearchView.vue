@@ -1,14 +1,16 @@
 <template>
-  <div class="bg-white dark:bg-gray-900 h-[100dvh]">
+  <div class="h-[100dvh] bg-white dark:bg-gray-900">
     <header
-      class="flex items-center py-3 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 pl-4"
+      class="flex items-center border-b border-gray-200 bg-white py-3 pl-4 dark:border-gray-700
+        dark:bg-gray-900"
     >
       <button
         @click="goBack"
-        class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition border border-gray-300 dark:border-gray-500"
+        class="rounded-full border border-gray-300 p-2 transition hover:bg-gray-100
+          dark:border-gray-500 dark:hover:bg-gray-700"
       >
         <svg
-          class="w-8 h-8 text-gray-700 dark:text-gray-300"
+          class="h-8 w-8 text-gray-700 dark:text-gray-300"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -25,21 +27,23 @@
       <h1 class="ml-3 text-lg font-semibold text-gray-900 dark:text-white">Новое сообщение</h1>
     </header>
 
-    <div class="dark:bg-gray-700 h-screen pt-3">
+    <div class="h-screen pt-3 dark:bg-gray-700">
       <div class="px-3">
         <input
           v-model="searchQuery"
           @input="handleSearch"
           placeholder="Поиск или новый чат"
-          class="w-full mb-3 pl-6 pr-10 py-2.5 bg-gray-100 dark:bg-gray-800 shadow-sm rounded-3xl focus:outline-none focus:ring-2 focus:ring-[#50a2e9] dark:text-white placeholder-gray-500 transition border border-blue-300 dark:border-gray-600"
+          class="mb-3 w-full rounded-3xl border border-blue-300 bg-gray-100 py-2.5 pr-10 pl-6
+            placeholder-gray-500 shadow-sm transition focus:ring-2 focus:ring-[#50a2e9]
+            focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white"
         />
       </div>
 
-      <div v-if="loading" class="text-center py-8">
+      <div v-if="loading" class="py-8 text-center">
         <div
-          class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-[#50a2e9]"
+          class="inline-block h-8 w-8 animate-spin rounded-full border-b-2 border-[#50a2e9]"
         ></div>
-        <p class="text-gray-500 dark:text-gray-400 mt-2">Поиск...</p>
+        <p class="mt-2 text-gray-500 dark:text-gray-400">Поиск...</p>
       </div>
 
       <div v-else-if="searchQuery">
@@ -51,14 +55,14 @@
             @click="openChat"
           />
         </div>
-        <div v-else class="text-center py-8 text-gray-500 dark:text-gray-400">
+        <div v-else class="py-8 text-center text-gray-500 dark:text-gray-400">
           Пользователь "{{ searchQuery }}" не найден
         </div>
       </div>
 
-      <div v-else class="text-center py-8">
+      <div v-else class="py-8 text-center">
         <svg
-          class="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-3"
+          class="mx-auto mb-3 h-16 w-16 text-gray-300 dark:text-gray-600"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -101,13 +105,13 @@ const openChat = async (user: User) => {
   userStore.updateUserInCache(user.id, user);
 
   if (chat) {
-      router.push({
-        path: `/chats/${chat.id}`,
-        query: {
-          companionId: user.id,
-        },
-      });
-    } else {
+    router.push({
+      path: `/chats/${chat.id}`,
+      query: {
+        companionId: user.id,
+      },
+    });
+  } else {
     router.push({
       path: `/chats/new`,
       query: {
@@ -140,7 +144,6 @@ const handleSearch = () => {
     try {
       const results = await userService.searchUsers(searchQuery.value.trim());
       searchResults.value = results;
-
     } catch (error) {
       console.error('Ошибка поиска:', error);
       searchResults.value = [];

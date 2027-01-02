@@ -1,14 +1,16 @@
 <template>
   <div
-    class="chat-header flex justify-between p-2 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700"
+    class="chat-header flex justify-between border-b border-gray-200 bg-gray-50 p-2
+      dark:border-gray-700 dark:bg-gray-800"
   >
     <div class="flex items-center gap-2.5">
       <button
         @click="$emit('back')"
-        class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition border border-gray-300 dark:border-gray-500"
+        class="rounded-full border border-gray-300 p-2 transition hover:bg-gray-100
+          dark:border-gray-500 dark:hover:bg-gray-700"
       >
         <svg
-          class="w-8 h-8 text-gray-700 dark:text-gray-200"
+          class="h-8 w-8 text-gray-700 dark:text-gray-200"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -24,14 +26,15 @@
       <div class="flex items-center gap-3">
         <!-- Аватар -->
         <div
-          class="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold shadow-sm"
+          class="flex h-12 w-12 items-center justify-center rounded-full font-bold text-white
+            shadow-sm"
           :class="avatarGradientClass"
           @click="$emit('click-avatar')"
         >
           <img
             v-if="avatarThumbUrl"
             :src="avatarThumbUrl"
-            class="w-full h-full rounded-full object-cover"
+            class="h-full w-full rounded-full object-cover"
             alt="avatar"
           />
           <span v-else-if="props.isDeleted">
@@ -70,7 +73,7 @@
     <!-- Кнопка меню -->
     <button
       @click="$emit('menu')"
-      class="rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition"
+      class="rounded-full transition hover:bg-gray-200 dark:hover:bg-gray-700"
       title="Настройки чата"
     >
       <svg
@@ -79,7 +82,7 @@
         viewBox="0 0 24 24"
         stroke-width="1.5"
         stroke="currentColor"
-        class="w-8 h-8 text-gray-400 dark:text-gray-400"
+        class="h-8 w-8 text-gray-400 dark:text-gray-400"
       >
         <path
           stroke-linecap="round"

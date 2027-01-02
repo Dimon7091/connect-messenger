@@ -13,19 +13,19 @@
       @click.self="$emit('close')"
     >
       <div class="absolute inset-0 bg-black/70"></div>
-      <div class="relative max-w-[95vw] max-h-[90vh]">
+      <div class="relative max-h-[90vh] max-w-[95vw]">
         <img
           :src="imageUrl"
           :alt="alt || 'Аватар'"
-          class="max-w-full max-h-screen object-contain rounded-lg shadow-2xl"
+          class="max-h-screen max-w-full rounded-lg object-contain shadow-2xl"
           @error="onImageError"
         />
         <button
           @click="$emit('close')"
-          class="absolute -top-10 right-0 text-white hover:text-gray-300 transition"
+          class="absolute -top-10 right-0 text-white transition hover:text-gray-300"
           title="Закрыть"
         >
-          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               stroke-linecap="round"
               stroke-linejoin="round"

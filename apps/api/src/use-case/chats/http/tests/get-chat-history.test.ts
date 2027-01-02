@@ -31,12 +31,41 @@ describe('GET /api/v1/chats/:chatId/messages (GetChatHistory)', () => {
 
   // Хелпер для быстрого разворачивания базового окружения чата
   async function seedChatScenario() {
-    const alice = await createUserInDb(testApp.db, testApp.hashService, 'alice', 'Alice', '12345678', 'user');
-    const bob = await createUserInDb(testApp.db, testApp.hashService, 'bob', 'Bob', '12345678', 'user');
-    const alex = await createUserInDb(testApp.db, testApp.hashService, 'alex', 'Alex', '12345678', 'user');
+    const alice = await createUserInDb(
+      testApp.db,
+      testApp.hashService,
+      'alice',
+      'Alice',
+      '12345678',
+      'user'
+    );
+    const bob = await createUserInDb(
+      testApp.db,
+      testApp.hashService,
+      'bob',
+      'Bob',
+      '12345678',
+      'user'
+    );
+    const alex = await createUserInDb(
+      testApp.db,
+      testApp.hashService,
+      'alex',
+      'Alex',
+      '12345678',
+      'user'
+    );
 
-    const aliceToken = testApp.jwt.sign({ sub: alice.id, preferred_username: alice.userName, role: alice.role });
-    const bobToken = testApp.jwt.sign({ sub: bob.id, preferred_username: bob.userName, role: bob.role });
+    const aliceToken = testApp.jwt.sign({
+      sub: alice.id,
+      preferred_username: alice.userName,
+      role: alice.role,
+    });
+    const bobToken = testApp.jwt.sign({
+      sub: bob.id,
+      preferred_username: bob.userName,
+      role: bob.role,
+    });
 
     const aliceBobChat = await createDirectChatInDb(testApp.db, alice.id, bob.id);
     const bobAlexChat = await createDirectChatInDb(testApp.db, bob.id, alex.id);

@@ -23,8 +23,8 @@
 
 <script setup lang="ts">
 defineProps<{
-  field: string
-  sortBy: string | null
-  sortOrder: 'asc' | 'desc' | null
-}>()
+  field: string;
+  sortBy: string | null;
+  sortOrder: 'asc' | 'desc' | null;
+}>();
 </script>

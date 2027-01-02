@@ -3,17 +3,18 @@
     <!-- Основной контент (когда пользователь загружен) -->
     <div
       v-if="userStore.user && userStore.isInitialized && !userStore.loading"
-      class="w-full max-w-sm bg-white dark:bg-gray-900 rounded-3xl shadow-2xl overflow-hidden"
+      class="w-full max-w-sm overflow-hidden rounded-3xl bg-white shadow-2xl dark:bg-gray-900"
     >
       <!-- Аватар с обводкой -->
       <div
-        class="pt-8 pb-4 bg-linear-to-b from-blue-50 to-white dark:from-gray-800 dark:to-gray-900"
+        class="bg-linear-to-b from-blue-50 to-white pt-8 pb-4 dark:from-gray-800 dark:to-gray-900"
       >
         <div class="flex justify-center" @click="openImageModal">
           <div class="relative">
             <div
               :class="[
-                'w-40 h-40 rounded-full flex items-center justify-center shadow-xl ring-4 ring-white dark:ring-gray-800 transition-opacity',
+                `flex h-40 w-40 items-center justify-center rounded-full shadow-xl ring-4 ring-white
+                transition-opacity dark:ring-gray-800`,
                 avatarGradientClass,
                 isUploading ? 'opacity-50' : '',
               ]"
@@ -22,36 +23,40 @@
                 v-if="avatarUrl"
                 :src="avatarUrl"
                 :key="avatarKey"
-                class="w-full h-full rounded-full object-cover"
+                class="h-full w-full rounded-full object-cover"
                 alt="avatar"
               />
-              <span v-else class="text-white text-6xl font-bold uppercase">
+              <span v-else class="text-6xl font-bold text-white uppercase">
                 {{ avatarInitials }}
               </span>
             </div>
             <!-- Спиннер при загрузке (поверх аватара) -->
             <div v-if="isUploading" class="absolute inset-0 flex items-center justify-center">
               <div
-                class="w-8 h-8 border-4 border-white border-t-transparent rounded-full animate-spin"
+                class="h-8 w-8 animate-spin rounded-full border-4 border-white border-t-transparent"
               ></div>
             </div>
             <!-- Онлайн индикатор -->
             <div
               v-if="isOnline"
-              class="absolute bottom-2 right-2 w-5 h-5 bg-green-500 rounded-full border-2 border-white dark:border-gray-800"
+              class="absolute right-2 bottom-2 h-5 w-5 rounded-full border-2 border-white
+                bg-green-500 dark:border-gray-800"
               title="В сети"
             ></div>
           </div>
         </div>
 
         <!-- Кнопка загрузки аватара -->
-        <div class="flex justify-center mt-4">
+        <div class="mt-4 flex justify-center">
           <button
             @click="triggerFileInput"
             :disabled="isUploading"
-            class="flex items-center gap-2 px-4 py-2 bg-blue-50 dark:bg-gray-700 hover:bg-blue-100 dark:hover:bg-gray-700 text-blue-600 dark:text-blue-400 rounded-full transition-all duration-200 text-sm font-medium shadow-sm hover:shadow focus:outline-none focus:ring-2 focus:ring-blue-300 disabled:opacity-50 disabled:cursor-not-allowed"
+            class="flex items-center gap-2 rounded-full bg-blue-50 px-4 py-2 text-sm font-medium
+              text-blue-600 shadow-sm transition-all duration-200 hover:bg-blue-100 hover:shadow
+              focus:ring-2 focus:ring-blue-300 focus:outline-none disabled:cursor-not-allowed
+              disabled:opacity-50 dark:bg-gray-700 dark:text-blue-400 dark:hover:bg-gray-700"
           >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -64,38 +69,44 @@
         </div>
 
         <!-- Инлайн-редактирование имени и фамилии -->
-        <div class="text-center mt-4 px-6">
+        <div class="mt-4 px-6 text-center">
           <!-- Режим редактирования -->
           <div v-if="editingName" class="space-y-3">
             <div>
-              <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Имя</label>
+              <label class="mb-1 block text-xs text-gray-500 dark:text-gray-400">Имя</label>
               <input
                 v-model="editFirstName"
                 type="text"
-                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-400 dark:bg-gray-800 dark:text-white"
+                class="w-full rounded-xl border border-gray-300 px-3 py-2 focus:ring-2
+                  focus:ring-blue-400 focus:outline-none dark:border-gray-600 dark:bg-gray-800
+                  dark:text-white"
                 placeholder="Имя"
               />
             </div>
             <div>
-              <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Фамилия</label>
+              <label class="mb-1 block text-xs text-gray-500 dark:text-gray-400">Фамилия</label>
               <input
                 v-model="editLastName"
                 type="text"
-                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-400 dark:bg-gray-800 dark:text-white"
+                class="w-full rounded-xl border border-gray-300 px-3 py-2 focus:ring-2
+                  focus:ring-blue-400 focus:outline-none dark:border-gray-600 dark:bg-gray-800
+                  dark:text-white"
                 placeholder="Фамилия (необязательно)"
               />
             </div>
-            <div class="flex justify-center gap-2 mt-2">
+            <div class="mt-2 flex justify-center gap-2">
               <button
                 @click="saveName"
                 :disabled="isSaving"
-                class="px-4 py-1.5 bg-green-500 text-white rounded-full text-sm hover:bg-green-600 transition disabled:opacity-50"
+                class="rounded-full bg-green-500 px-4 py-1.5 text-sm text-white transition
+                  hover:bg-green-600 disabled:opacity-50"
               >
                 {{ isSaving ? 'Сохранение...' : 'Сохранить' }}
               </button>
               <button
                 @click="cancelEditName"
-                class="px-4 py-1.5 bg-gray-300 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full text-sm hover:bg-gray-400 dark:hover:bg-gray-600 transition"
+                class="rounded-full bg-gray-300 px-4 py-1.5 text-sm text-gray-700 transition
+                  hover:bg-gray-400 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
               >
                 Отмена
               </button>
@@ -103,12 +114,12 @@
           </div>
           <!-- Режим просмотра -->
           <div v-else>
-            <div class="flex justify-center items-center gap-2">
+            <div class="flex items-center justify-center gap-2">
               <h2 class="text-2xl font-bold text-gray-800 dark:text-white">
                 {{ userStore.fullName || 'Без имени' }}
               </h2>
-              <button @click="startEditName" class="text-gray-400 hover:text-blue-500 transition">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <button @click="startEditName" class="text-gray-400 transition hover:text-blue-500">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     stroke-linecap="round"
                     stroke-linejoin="round"
@@ -122,8 +133,8 @@
         </div>
 
         <!-- Инлайн-редактирование имени пользователя -->
-        <div class="text-center mt-3 px-6">
-          <p class="text-sm font-medium text-gray-400 uppercase tracking-wide mb-1">
+        <div class="mt-3 px-6 text-center">
+          <p class="mb-1 text-sm font-medium tracking-wide text-gray-400 uppercase">
             Имя пользователя
           </p>
           <!-- РЕЖИМ РЕДАКТИРОВАНИЯ USERNAME -->
@@ -131,34 +142,38 @@
             <input
               v-model="editUsername"
               type="text"
-              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-400 dark:bg-gray-800 dark:text-white"
+              class="w-full rounded-xl border border-gray-300 px-3 py-2 focus:ring-2
+                focus:ring-blue-400 focus:outline-none dark:border-gray-600 dark:bg-gray-800
+                dark:text-white"
               placeholder="@username"
             />
             <div class="flex gap-2">
               <button
                 @click="saveUsername"
                 :disabled="isSaving"
-                class="px-4 py-1.5 bg-green-500 text-white rounded-full text-sm hover:bg-green-600 transition disabled:opacity-50"
+                class="rounded-full bg-green-500 px-4 py-1.5 text-sm text-white transition
+                  hover:bg-green-600 disabled:opacity-50"
               >
                 {{ isSaving ? 'Сохранение...' : 'Сохранить' }}
               </button>
               <button
                 @click="cancelEditUsername"
-                class="px-4 py-1.5 bg-gray-300 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full text-sm hover:bg-gray-400 dark:hover:bg-gray-600 transition"
+                class="rounded-full bg-gray-300 px-4 py-1.5 text-sm text-gray-700 transition
+                  hover:bg-gray-400 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
               >
                 Отмена
               </button>
             </div>
-            <p v-if="usernameError" class="text-xs text-red-500 mt-1">{{ usernameError }}</p>
+            <p v-if="usernameError" class="mt-1 text-xs text-red-500">{{ usernameError }}</p>
           </div>
           <!-- РЕЖИМ ПРОСМОТРА USERNAME -->
-          <div v-else class="flex justify-center items-center gap-2">
+          <div v-else class="flex items-center justify-center gap-2">
             <button
               @click="copyUsername"
-              class="text-gray-400 hover:text-blue-400 transition"
+              class="text-gray-400 transition hover:text-blue-400"
               title="Копировать username"
             >
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
@@ -170,10 +185,10 @@
             <p class="text-lg text-gray-900 dark:text-white">@{{ userStore.user.userName }}</p>
             <button
               @click="startEditUsername"
-              class="text-gray-400 hover:text-blue-500 transition"
+              class="text-gray-400 transition hover:text-blue-500"
               title="Редактировать username"
             >
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
@@ -187,20 +202,22 @@
 
         <!-- Дополнительная информация -->
         <div class="mt-4 px-6 text-center">
-          <p class="text-sm text-gray-400 dark:text-gray-500 mt-1">
+          <p class="mt-1 text-sm text-gray-400 dark:text-gray-500">
             Зарегистрирован: {{ formatDate(userStore.user?.createdAt?.toString()) }}
           </p>
         </div>
       </div>
 
       <!-- Кнопка выхода и удаления аккаунта -->
-      <div class="px-6 pb-6 flex justify-between gap-3">
+      <div class="flex justify-between gap-3 px-6 pb-6">
         <!-- Кнопка выхода -->
         <button
           @click="confirmLogout"
-          class="flex items-center justify-center gap-2 text-sm py-1.5 px-3 rounded-xl transition-colors text-gray-600 hover:text-gray-800 dark:text-red-400 dark:hover:text-red-300 font-medium flex-shrink-0 min-w-[100px]"
+          class="flex min-w-[100px] flex-shrink-0 items-center justify-center gap-2 rounded-xl px-3
+            py-1.5 text-sm font-medium text-gray-600 transition-colors hover:text-gray-800
+            dark:text-red-400 dark:hover:text-red-300"
         >
-          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
@@ -214,9 +231,11 @@
         <!-- Кнопка удалить аккаунт -->
         <button
           @click="confirmDeleteAccount"
-          class="flex items-center justify-center gap-2 text-sm py-1.5 px-3 rounded-xl transition-colors hover:bg-red-50 dark:hover:bg-red-900/20 text-red-600 hover:text-red-700 dark:text-red-500 dark:hover:text-red-400 font-medium flex-shrink-0 min-w-[100px]"
+          class="flex min-w-[100px] flex-shrink-0 items-center justify-center gap-2 rounded-xl px-3
+            py-1.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-50
+            hover:text-red-700 dark:text-red-500 dark:hover:bg-red-900/20 dark:hover:text-red-400"
         >
-          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
@@ -232,41 +251,43 @@
     <!-- Состояние загрузки – спиннер внутри аватара -->
     <div
       v-else-if="!userStore.isInitialized || userStore.loading"
-      class="w-full max-w-sm bg-white dark:bg-gray-900 rounded-3xl shadow-2xl overflow-hidden"
+      class="w-full max-w-sm overflow-hidden rounded-3xl bg-white shadow-2xl dark:bg-gray-900"
     >
       <div
-        class="pt-8 pb-4 bg-gradient-to-b from-blue-50 to-white dark:from-gray-800 dark:to-gray-900"
+        class="bg-gradient-to-b from-blue-50 to-white pt-8 pb-4 dark:from-gray-800 dark:to-gray-900"
       >
         <div class="flex justify-center">
           <div class="relative">
             <div
-              class="w-40 h-40 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center shadow-xl ring-4 ring-white dark:ring-gray-800"
+              class="flex h-40 w-40 items-center justify-center rounded-full bg-gray-200 shadow-xl
+                ring-4 ring-white dark:bg-gray-700 dark:ring-gray-800"
             >
               <div
-                class="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"
+                class="h-8 w-8 animate-spin rounded-full border-4 border-blue-500
+                  border-t-transparent"
               ></div>
             </div>
           </div>
         </div>
-        <div class="text-center mt-4 px-6">
-          <div class="h-6 bg-gray-200 dark:bg-gray-700 rounded w-32 mx-auto mb-2"></div>
-          <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-40 mx-auto"></div>
+        <div class="mt-4 px-6 text-center">
+          <div class="mx-auto mb-2 h-6 w-32 rounded bg-gray-200 dark:bg-gray-700"></div>
+          <div class="mx-auto h-4 w-40 rounded bg-gray-200 dark:bg-gray-700"></div>
         </div>
       </div>
       <div class="px-6 pb-6">
-        <div class="h-10 bg-gray-200 dark:bg-gray-700 rounded-xl mb-3"></div>
-        <div class="h-10 bg-gray-200 dark:bg-gray-700 rounded-xl"></div>
+        <div class="mb-3 h-10 rounded-xl bg-gray-200 dark:bg-gray-700"></div>
+        <div class="h-10 rounded-xl bg-gray-200 dark:bg-gray-700"></div>
       </div>
     </div>
 
     <!-- Не авторизован -->
-    <div v-else class="w-full max-w-sm bg-white dark:bg-gray-900 rounded-3xl shadow-2xl p-8">
+    <div v-else class="w-full max-w-sm rounded-3xl bg-white p-8 shadow-2xl dark:bg-gray-900">
       <div class="text-center">
-        <div class="text-gray-400 dark:text-gray-500 text-6xl mb-4">👤</div>
-        <p class="text-gray-500 dark:text-gray-400 mb-4">Вы не авторизованы</p>
+        <div class="mb-4 text-6xl text-gray-400 dark:text-gray-500">👤</div>
+        <p class="mb-4 text-gray-500 dark:text-gray-400">Вы не авторизованы</p>
         <button
           @click="goToLogin"
-          class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-xl transition-colors"
+          class="rounded-xl bg-blue-500 px-4 py-2 text-white transition-colors hover:bg-blue-600"
         >
           Войти
         </button>
@@ -284,7 +305,8 @@
     >
       <div
         v-if="showToast"
-        class="fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white px-4 py-2 rounded-lg text-sm shadow-lg z-50"
+        class="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 transform rounded-lg bg-gray-800 px-4
+          py-2 text-sm text-white shadow-lg"
       >
         Скопировано! 📋
       </div>

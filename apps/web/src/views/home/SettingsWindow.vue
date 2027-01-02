@@ -1,21 +1,23 @@
 <template>
-  <div class="p-4 bg-white dark:bg-gray-900 rounded-lg shadow m-2">
+  <div class="m-2 rounded-lg bg-white p-4 shadow dark:bg-gray-900">
     <div class="mb-4">
-      <div class="text-center mb-2">
-        <span class="inline-block px-3 py-1 text-sl font-medium text-gray-700 dark:text-gray-200">
+      <div class="mb-2 text-center">
+        <span class="text-sl inline-block px-3 py-1 font-medium text-gray-700 dark:text-gray-200">
           {{ activeThemeName }}
         </span>
       </div>
 
-      <div class="relative flex bg-gray-100 dark:bg-gray-700 rounded-full p-1">
+      <div class="relative flex rounded-full bg-gray-100 p-1 dark:bg-gray-700">
         <div
-          class="absolute top-1 bottom-1 w-1/3 bg-white dark:bg-gray-600 rounded-full shadow-sm transition-all duration-200 ease-out"
+          class="absolute top-1 bottom-1 w-1/3 rounded-full bg-white shadow-sm transition-all
+            duration-200 ease-out dark:bg-gray-600"
           :style="{ left: sliderLeft }"
         ></div>
 
         <button
           @click="settingsStore.setThemeMode('light')"
-          class="relative flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-full text-sm font-medium transition-colors z-10 cursor-pointer"
+          class="relative z-10 flex flex-1 cursor-pointer items-center justify-center gap-2
+            rounded-full px-3 py-2 text-sm font-medium transition-colors"
           :class="getButtonClass('light')"
         >
           <span class="text-base">☀️</span>
@@ -24,7 +26,8 @@
 
         <button
           @click="settingsStore.setThemeMode('auto')"
-          class="relative flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-full text-sm font-medium transition-colors z-10 cursor-pointer"
+          class="relative z-10 flex flex-1 cursor-pointer items-center justify-center gap-2
+            rounded-full px-3 py-2 text-sm font-medium transition-colors"
           :class="getButtonClass('auto')"
         >
           <span class="text-base">🌓</span>
@@ -33,7 +36,8 @@
 
         <button
           @click="settingsStore.setThemeMode('dark')"
-          class="relative flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-full text-sm font-medium transition-colors z-10 cursor-pointer"
+          class="relative z-10 flex flex-1 cursor-pointer items-center justify-center gap-2
+            rounded-full px-3 py-2 text-sm font-medium transition-colors"
           :class="getButtonClass('dark')"
         >
           <span class="text-base">🌙</span>
@@ -43,7 +47,7 @@
     </div>
 
     <div>
-      <label class="block text-base font-medium text-gray-700 dark:text-gray-200 mb-1">
+      <label class="mb-1 block text-base font-medium text-gray-700 dark:text-gray-200">
         Размер шрифта: {{ settingsStore.fontSize }}px
       </label>
       <input
@@ -54,14 +58,14 @@
         :value="settingsStore.fontSize"
         @input="updateFontSize"
         :style="rangeStyle"
-        class="w-full range-input"
+        class="range-input w-full"
       />
     </div>
   </div>
 
   <!-- Черный список -->
   <div
-    class="flex justify-between p-4 bg-white dark:bg-gray-900 rounded-lg shadow m-2 cursor-pointer"
+    class="m-2 flex cursor-pointer justify-between rounded-lg bg-white p-4 shadow dark:bg-gray-900"
   >
     <div @click="goToBlackList" class="flex gap-2">
       <div>

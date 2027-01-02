@@ -2,7 +2,7 @@
   <form @submit.prevent="handleLogin" class="space-y-5" novalidate>
     <!-- Поле "Имя пользователя" -->
     <div class="space-y-1">
-      <label for="username" class="block text-ls font-medium text-gray-700 dark:text-gray-300">
+      <label for="username" class="text-ls block font-medium text-gray-700 dark:text-gray-300">
         Имя пользователя
       </label>
       <div class="relative">
@@ -11,20 +11,21 @@
           v-model="form.userName"
           type="text"
           placeholder="ivan123"
-          class="peer w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors dark:bg-gray-700 dark:text-white"
+          class="peer w-full rounded-md border px-3 py-2 transition-colors focus:ring-2
+            focus:ring-blue-500 focus:outline-none dark:bg-gray-700 dark:text-white"
           :class="[
             errors.userName
               ? 'border-red-500 focus:ring-red-500'
-              : 'border-gray-300 dark:border-gray-600 focus:border-blue-500',
+              : 'border-gray-300 focus:border-blue-500 dark:border-gray-600',
           ]"
         />
       </div>
-      <span v-if="errors.userName" class="text-sm text-red-500 block">{{ errors.userName }}</span>
+      <span v-if="errors.userName" class="block text-sm text-red-500">{{ errors.userName }}</span>
     </div>
 
     <!-- Поле "Пароль" -->
     <div class="space-y-1">
-      <label for="password" class="block text-ls font-medium text-gray-700 dark:text-gray-300">
+      <label for="password" class="text-ls block font-medium text-gray-700 dark:text-gray-300">
         Пароль
       </label>
       <div class="relative">
@@ -33,21 +34,23 @@
           v-model="form.password"
           type="password"
           placeholder="******"
-          class="peer w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors dark:bg-gray-700 dark:text-white"
+          class="peer w-full rounded-md border px-3 py-2 transition-colors focus:ring-2
+            focus:ring-blue-500 focus:outline-none dark:bg-gray-700 dark:text-white"
           :class="[
             errors.password
               ? 'border-red-500 focus:ring-red-500'
-              : 'border-gray-300 dark:border-gray-600 focus:border-blue-500',
+              : 'border-gray-300 focus:border-blue-500 dark:border-gray-600',
           ]"
         />
       </div>
-      <span v-if="errors.password" class="text-sm text-red-500 block">{{ errors.password }}</span>
+      <span v-if="errors.password" class="block text-sm text-red-500">{{ errors.password }}</span>
     </div>
 
     <button
       type="submit"
       :disabled="isLoading"
-      class="w-full bg-blue-600 text-lg text-white py-2 rounded-md hover:bg-blue-700 transition-colors disabled:bg-blue-400 disabled:cursor-not-allowed font-medium"
+      class="w-full rounded-md bg-blue-600 py-2 text-lg font-medium text-white transition-colors
+        hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-400"
     >
       {{ isLoading ? 'Вход...' : 'Войти' }}
     </button>
@@ -64,7 +67,8 @@
     >
       <div
         v-if="submitError"
-        class="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 p-3 rounded-md text-sm text-center border border-red-200 dark:border-red-800"
+        class="rounded-md border border-red-200 bg-red-50 p-3 text-center text-sm text-red-600
+          dark:border-red-800 dark:bg-red-900/20 dark:text-red-400"
       >
         {{ submitError }}
       </div>
@@ -125,10 +129,10 @@ const handleLogin = async () => {
 
   isLoading.value = true;
   try {
-    const loginData:AuthRequestDto = {
+    const loginData: AuthRequestDto = {
       userName: form.userName,
-      password: form.password
-    }
+      password: form.password,
+    };
     await userStore.login(loginData);
     router.push('/');
   } catch (error: any) {

@@ -1,4 +1,4 @@
-import { eq, and, ilike, inArray } from '@messenger/database';
+import { eq, and, ilike, inArray, count, sql } from '@messenger/database';
 import type { DbInstance, PublicUser } from '@messenger/database';
 import { usersTable, type RowUser, type NewUser } from '@messenger/database';
 import type {
@@ -14,6 +14,12 @@ import {
 import type { DbExecutor } from '../../infra/transaction-runner.js';
 
 type DbOrTx = DbExecutor;
+
+export interface UsersDbStats {
+  totalUsers: number;
+  deletedUsers: number;
+  activeUsers: number;
+}
 
 export interface UserRepository {
   // MARK: withExecutor
@@ -36,8 +42,7 @@ export interface UserRepository {
   hasAdmin(): Promise<boolean>;
   isUserDeleted(id: string): Promise<boolean>;
   softDeleteAndAnonymize(id: string, anonymizedData: NewUser): Promise<PublicUser | null>;
-  countAll(): Promise<number>;
-  countDeleted(): Promise<number>;
+  getStats(): Promise<UsersDbStats>;
   updateLastSeenAt(id: string, lastSeenAt: Date): Promise<void>;
   getLastSeenAt(id: string): Promise<Date | null>;
 
@@ -183,12 +188,23 @@ export function createUserRepository(getDb: () => DbOrTx): UserRepository {
       return (deletedUser as PublicUser) ?? null;
     },
 
-    async countAll() {
-      return await getDb().$count(usersTable);
-    },
+    async getStats(): Promise<UsersDbStats> {
+      const [stats] = await getDb()
+        .select({
+          totalUsers: count(),
+          deletedUsers:
+            sql<number>`count(*) filter (where ${eq(usersTable.isDeleted, true)})`.mapWith(Number),
+        })
+        .from(usersTable);
 
-    async countDeleted() {
-      return await getDb().$count(usersTable, eq(usersTable.isDeleted, true));
+      const totalUsers = stats?.totalUsers ?? 0;
+      const deletedUsers = stats?.deletedUsers ?? 0;
+
+      return {
+        totalUsers,
+        deletedUsers,
+        activeUsers: totalUsers - deletedUsers,
+      };
     },
 
     async updateLastSeenAt(id, lastSeenAt): Promise<void> {

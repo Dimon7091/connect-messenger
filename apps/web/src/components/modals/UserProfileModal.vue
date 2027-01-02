@@ -5,17 +5,18 @@
     @click.self="handleClose"
   >
     <div
-      class="bg-linear-to-b from-blue-50 to-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-sm w-full mx-4 p-6"
+      class="mx-4 w-full max-w-sm rounded-xl bg-linear-to-b from-blue-50 to-white p-6 shadow-2xl
+        dark:bg-gray-800"
     >
       <!-- Заголовок -->
-      <div class="flex justify-center items-center mb-4">
+      <div class="mb-4 flex items-center justify-center">
         <h3 class="text-lg font-bold text-gray-900 dark:text-white">Профиль пользователя</h3>
       </div>
 
       <!-- Состояние загрузки данных пользователя -->
       <div v-if="isLoading" class="flex justify-center py-8">
         <div
-          class="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"
+          class="h-10 w-10 animate-spin rounded-full border-4 border-blue-500 border-t-transparent"
         ></div>
       </div>
 
@@ -24,14 +25,15 @@
         <!-- Аватар -->
         <div
           @click="openAvatarPreview"
-          class="mb-3 relative w-30 h-30 rounded-full flex items-center justify-center shadow-2xl ring-4 ring-white dark:ring-gray-800 transition-opacity"
+          class="relative mb-3 flex h-30 w-30 items-center justify-center rounded-full shadow-2xl
+            ring-4 ring-white transition-opacity dark:ring-gray-800"
         >
           <!-- Изображение (всегда в DOM, скрыто пока загружается) -->
           <img
             v-if="user.profile?.avatarUrl"
             v-show="!isAvatarLoading"
             :src="user.profile.avatarUrl"
-            class="w-full h-full rounded-full object-cover"
+            class="h-full w-full rounded-full object-cover"
             alt="аватар"
             @load="onAvatarLoaded"
             @error="onAvatarError"
@@ -40,14 +42,16 @@
           <!-- Спиннер загрузки (показывается поверх, пока isAvatarLoading) -->
           <div v-if="isAvatarLoading" class="absolute inset-0 flex items-center justify-center">
             <div
-              class="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"
+              class="h-8 w-8 animate-spin rounded-full border-4 border-blue-500
+                border-t-transparent"
             ></div>
           </div>
 
           <!-- Иконка удалённого пользователя (если нет аватара) -->
           <div
             v-if="!user.profile?.avatarUrl && isDeleted"
-            class="w-full h-full rounded-full flex items-center justify-center bg-gradient-to-br from-gray-400 to-gray-600"
+            class="flex h-full w-full items-center justify-center rounded-full bg-gradient-to-br
+              from-gray-400 to-gray-600"
           >
             <svg
               width="48"
@@ -76,7 +80,8 @@
           <!-- Инициалы (если нет аватара и не удалён) -->
           <div
             v-if="!user.profile?.avatarUrl && !isDeleted"
-            class="w-full h-full rounded-full flex items-center justify-center text-white font-bold text-3xl"
+            class="flex h-full w-full items-center justify-center rounded-full text-3xl font-bold
+              text-white"
             :class="avatarGradientClass"
           >
             {{ avatarInitials }}
@@ -89,7 +94,7 @@
         <!-- Статус -->
         <div v-if="!isDeleted" class="flex items-center gap-1.5">
           <span
-            class="w-3 h-3 rounded-full"
+            class="h-3 w-3 rounded-full"
             :class="userStatus === 'ONLINE' ? 'bg-green-500' : 'bg-gray-400'"
           ></span>
           <span class="text-sm text-gray-600 dark:text-gray-300">{{ statusDisplayText }}</span>
@@ -111,14 +116,15 @@
 
         <button
           @click="handleClose"
-          class="mt-4 w-full py-2 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-lg font-bold transition"
+          class="mt-4 w-full rounded-lg bg-gray-200 py-2 font-bold transition hover:bg-gray-300
+            dark:bg-gray-700 dark:hover:bg-gray-600"
         >
           Закрыть
         </button>
       </div>
 
       <!-- Ошибка -->
-      <div v-else-if="error" class="text-red-600 text-center py-4">
+      <div v-else-if="error" class="py-4 text-center text-red-600">
         {{ error }}
       </div>
     </div>

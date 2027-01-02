@@ -20,6 +20,9 @@
   },
   "devDependencies": {
     "prettier": "catalog:",
+    "prettier-plugin-classnames": "^0.10.5",
+    "prettier-plugin-merge": "^0.10.2",
+    "prettier-plugin-tailwindcss": "^0.8.1",
     "turbo": "^2.11.10"
   },
   "packageManager": "pnpm@12.11.2",

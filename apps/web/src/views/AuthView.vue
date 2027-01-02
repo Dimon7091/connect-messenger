@@ -1,10 +1,11 @@
 <template>
-  <div class="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-900">
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-2xl w-100 mx-4">
+  <div class="flex min-h-screen items-center justify-center bg-gray-100 dark:bg-gray-900">
+    <div class="mx-4 w-100 rounded-lg bg-white shadow-2xl dark:bg-gray-800">
       <header
-        class="w-full h-14 rounded-t-lg flex justify-center items-center bg-linear-to-r from-indigo-600 to-cyan-600"
+        class="flex h-14 w-full items-center justify-center rounded-t-lg bg-linear-to-r
+          from-indigo-600 to-cyan-600"
       >
-        <h1 class="text-2xl text-white font-bold">Connect</h1>
+        <h1 class="text-2xl font-bold text-white">Connect</h1>
       </header>
 
       <div class="flex border-b border-gray-200 dark:border-gray-700">
@@ -13,7 +14,7 @@
           :class="[
             'flex-1 py-3 text-center font-medium transition-colors duration-200',
             activeTab === 'login'
-              ? 'text-blue-600 border-b-2 border-blue-600 dark:text-blue-400'
+              ? 'border-b-2 border-blue-600 text-blue-600 dark:text-blue-400'
               : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300',
           ]"
         >
@@ -24,7 +25,7 @@
           :class="[
             'flex-1 py-3 text-center font-medium transition-colors duration-200',
             activeTab === 'register'
-              ? 'text-blue-600 border-b-2 border-blue-600 dark:text-blue-400'
+              ? 'border-b-2 border-blue-600 text-blue-600 dark:text-blue-400'
               : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300',
           ]"
         >

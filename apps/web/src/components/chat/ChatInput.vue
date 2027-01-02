@@ -1,14 +1,16 @@
 <template>
   <div
-    class="chat-input p-3 bg-gray-50 dark:bg-gray-800 relative border-t border-gray-200 dark:border-gray-700"
+    class="chat-input relative border-t border-gray-200 bg-gray-50 p-3 dark:border-gray-700
+      dark:bg-gray-800"
   >
     <!-- Плашка ответа (reply) -->
     <div
       v-if="replyingToMessage"
-      class="flex gap-2 reply-header bg-gray-100 dark:bg-gray-700 rounded-t-2xl px-3 py-2 mb-2 -mt-2 text-sm"
+      class="reply-header -mt-2 mb-2 flex gap-2 rounded-t-2xl bg-gray-100 px-3 py-2 text-sm
+        dark:bg-gray-700"
     >
       <span>
-        <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg class="h-5 w-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path
             stroke-linecap="round"
             stroke-linejoin="round"
@@ -17,21 +19,21 @@
           />
         </svg>
       </span>
-      <div class="flex-1 flex justify-between items-start min-w-0">
+      <div class="flex min-w-0 flex-1 items-start justify-between">
         <div class="flex-1 overflow-hidden">
-          <div class="font-medium text-gray-700 dark:text-gray-300 truncate">
+          <div class="truncate font-medium text-gray-700 dark:text-gray-300">
             Ответ для "{{ replySenderName }}"
           </div>
-          <div class="text-gray-500 dark:text-gray-400 truncate text-xs mt-0.5">
+          <div class="mt-0.5 truncate text-xs text-gray-500 dark:text-gray-400">
             {{ replySnippet }}
           </div>
         </div>
         <button
           @click="cancelReply"
-          class="shrink-0 ml-2 p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-full transition"
+          class="ml-2 shrink-0 rounded-full p-1 transition hover:bg-gray-200 dark:hover:bg-gray-600"
           title="Отменить ответ"
         >
-          <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="h-4 w-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
@@ -44,33 +46,33 @@
     </div>
 
     <!-- Список выбранных файлов с превью -->
-    <div v-if="selectedFiles.length" class="flex flex-col gap-2 mb-2 max-h-40 overflow-y-auto">
+    <div v-if="selectedFiles.length" class="mb-2 flex max-h-40 flex-col gap-2 overflow-y-auto">
       <div
         v-for="(item, index) in selectedFiles"
         :key="index"
-        class="flex items-center gap-3 bg-gray-100 dark:bg-gray-700 rounded-lg px-3 py-2"
+        class="flex items-center gap-3 rounded-lg bg-gray-100 px-3 py-2 dark:bg-gray-700"
       >
         <img
           v-if="item.preview"
           :src="item.preview"
-          class="h-12 w-12 object-cover rounded"
+          class="h-12 w-12 rounded object-cover"
           alt="Preview"
         />
         <span v-else-if="item.file.type.startsWith('image/')" class="text-2xl">🖼️</span>
         <span v-else-if="item.file.type.startsWith('video/')" class="text-2xl">🎬</span>
         <span v-else class="text-2xl">📎</span>
 
-        <div class="flex-1 min-w-0">
-          <div class="text-sm font-medium truncate">{{ item.file.name }}</div>
+        <div class="min-w-0 flex-1">
+          <div class="truncate text-sm font-medium">{{ item.file.name }}</div>
           <div class="text-xs text-gray-500">{{ formatFileSize(item.file.size) }}</div>
         </div>
 
         <button
           @click="removeFile(index)"
-          class="p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-full transition"
+          class="rounded-full p-1 transition hover:bg-gray-200 dark:hover:bg-gray-600"
           title="Убрать файл"
         >
-          <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="h-5 w-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
@@ -83,12 +85,13 @@
     </div>
 
     <!-- ===== ОСНОВНАЯ СТРОКА ВВОДА (исправлено центрирование) ===== -->
-    <div class="flex items-center gap-2 relative">
+    <div class="relative flex items-center gap-2">
       <!-- Кнопка прикрепления (теперь единого размера и круглая) -->
       <button
         @click="toggleAttachmentMenu"
         :disabled="isUploading"
-        class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-200 dark:hover:bg-gray-600 transition shrink-0"
+        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition
+          hover:bg-gray-200 dark:hover:bg-gray-600"
         title="Прикрепить"
       >
         <span class="text-xl">📎</span>
@@ -97,13 +100,15 @@
       <!-- Модальное окно выбора типа вложения -->
       <div
         v-if="showAttachmentMenu"
-        class="absolute bottom-full left-0 mb-2 bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 p-2 z-50"
+        class="absolute bottom-full left-0 z-50 mb-2 rounded-xl border border-gray-200 bg-white p-2
+          shadow-xl dark:border-gray-700 dark:bg-gray-800"
         style="min-width: 150px"
         @click.stop
       >
         <button
           @click="selectImage"
-          class="flex items-center gap-3 w-full px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition"
+          class="flex w-full items-center gap-3 rounded-lg px-3 py-2 transition hover:bg-gray-100
+            dark:hover:bg-gray-700"
         >
           <span class="text-2xl">
             <svg viewBox="0 0 24 24" width="30" height="30">
@@ -117,7 +122,8 @@
         </button>
         <button
           @click="selectFile"
-          class="flex items-center gap-3 w-full px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition"
+          class="flex w-full items-center gap-3 rounded-lg px-3 py-2 transition hover:bg-gray-100
+            dark:hover:bg-gray-700"
         >
           <span class="text-2xl">
             <svg
@@ -143,7 +149,7 @@
       </div>
 
       <!-- Блок textarea + кнопка отправки -->
-      <div class="flex gap-2 grow items-center">
+      <div class="flex grow items-center gap-2">
         <textarea
           ref="textareaRef"
           v-model="messageText"
@@ -152,15 +158,18 @@
           :placeholder="placeholder"
           :disabled="disabled"
           rows="1"
-          class="flex-1 px-4 py-2 h-10 border border-gray-300 dark:border-gray-600 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white resize-none overflow-y-auto max-h-[200px] hide-scrollbar"
+          class="hide-scrollbar h-10 max-h-[200px] flex-1 resize-none overflow-y-auto rounded-2xl
+            border border-gray-300 px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none
+            dark:border-gray-600 dark:bg-gray-700 dark:text-white"
         ></textarea>
         <button
           @click="handleSend"
           :disabled="(!messageText.trim() && !selectedFiles.length) || isUploading"
-          class="w-10 h-10 flex items-center justify-center rounded-full bg-blue-500 text-white hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed transition shrink-0"
+          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-500
+            text-white transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <svg
-            class="w-5 h-5 transform rotate-90"
+            class="h-5 w-5 rotate-90 transform"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -179,7 +188,7 @@
     <!-- Прогресс загрузки файлов -->
     <div v-if="isUploading" class="mt-2 text-sm text-gray-600 dark:text-gray-400">
       Загрузка файлов: {{ uploadProgress }}%
-      <progress :value="uploadProgress" max="100" class="w-full h-1"></progress>
+      <progress :value="uploadProgress" max="100" class="h-1 w-full"></progress>
     </div>
 
     <!-- Скрытые input'ы -->
@@ -249,8 +258,7 @@ const replySenderName = computed(() => {
   if (msg.replyContext?.senderName) return msg.replyContext.senderName;
   const user = userStore.getUserFromCache(msg.senderId);
   if (user) {
-    if (user.firstName && user.lastName)
-      return `${user.firstName} ${user.lastName}`;
+    if (user.firstName && user.lastName) return `${user.firstName} ${user.lastName}`;
     return user.firstName || user.userName || 'пользователь';
   }
   return 'пользователь';

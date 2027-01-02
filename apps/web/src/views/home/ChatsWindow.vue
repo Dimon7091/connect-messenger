@@ -2,11 +2,11 @@
   <div class="relative">
     <!-- Скелетон загрузки -->
     <div v-if="chatStore.loading" class="divide-y divide-gray-100 dark:divide-gray-800">
-      <div v-for="i in 5" :key="i" class="flex items-center gap-3 px-4 py-3 animate-pulse">
-        <div class="w-12 h-12 bg-gray-200 dark:bg-gray-700 rounded-full"></div>
+      <div v-for="i in 5" :key="i" class="flex animate-pulse items-center gap-3 px-4 py-3">
+        <div class="h-12 w-12 rounded-full bg-gray-200 dark:bg-gray-700"></div>
         <div class="flex-1">
-          <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-32 mb-2"></div>
-          <div class="h-3 bg-gray-200 dark:bg-gray-700 rounded w-48"></div>
+          <div class="mb-2 h-4 w-32 rounded bg-gray-200 dark:bg-gray-700"></div>
+          <div class="h-3 w-48 rounded bg-gray-200 dark:bg-gray-700"></div>
         </div>
       </div>
     </div>
@@ -14,13 +14,14 @@
     <!-- Пустое состояние -->
     <div
       v-else-if="chats.length === 0"
-      class="flex flex-col items-center justify-center h-64 text-center px-4"
+      class="flex h-64 flex-col items-center justify-center px-4 text-center"
     >
       <div
-        class="w-20 h-20 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mb-4"
+        class="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-gray-100
+          dark:bg-gray-800"
       >
         <svg
-          class="w-10 h-10 text-gray-400 dark:text-gray-500"
+          class="h-10 w-10 text-gray-400 dark:text-gray-500"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -33,8 +34,8 @@
           />
         </svg>
       </div>
-      <p class="text-gray-500 dark:text-gray-400 font-medium text-xl">Нет чатов</p>
-      <p class="text-gray-400 dark:text-gray-500 mt-1">Начните новый чат</p>
+      <p class="text-xl font-medium text-gray-500 dark:text-gray-400">Нет чатов</p>
+      <p class="mt-1 text-gray-400 dark:text-gray-500">Начните новый чат</p>
     </div>
 
     <!-- Список чатов -->
@@ -189,20 +190,20 @@ const updateSubscriptions = () => {
 
   // Управление подписками на статусы
   const toSubscribe = Array.from(currentCompanionIds).filter(
-  userId => !subscribedUsers.value.has(userId)
+    userId => !subscribedUsers.value.has(userId)
   );
   if (toSubscribe.length) {
-  // Батч вместо Promise.all(getUserById)
-  userStore
-    .getUsersByIds(toSubscribe)
-    .then(() => {
-      if (wsStore.isConnected) {
-        subscribeToUserStatuses(toSubscribe);
-      }
-    })
-    .catch(error => {
-      console.error('Ошибка догрузки компаньонов для подписки:', error);
-    });
+    // Батч вместо Promise.all(getUserById)
+    userStore
+      .getUsersByIds(toSubscribe)
+      .then(() => {
+        if (wsStore.isConnected) {
+          subscribeToUserStatuses(toSubscribe);
+        }
+      })
+      .catch(error => {
+        console.error('Ошибка догрузки компаньонов для подписки:', error);
+      });
   }
 
   // Управление подписками на чаты (для печатания)

@@ -1,5 +1,5 @@
 <template>
-  <div class="h-[100dvh] flex flex-col overflow-hidden">
+  <div class="flex h-[100dvh] flex-col overflow-hidden">
     <MainHeader />
     <main class="flex-1 overflow-y-auto dark:bg-gray-700">
       <router-view />

@@ -1,6 +1,6 @@
 <template>
   <div
-    class="flex w-full chat-message relative px-3 py-0.5 transition-colors duration-900"
+    class="chat-message relative flex w-full px-3 py-0.5 transition-colors duration-900"
     :class="[
       message.senderId === currentUserId ? 'justify-end' : 'justify-start',
       isSelected || (message.senderId !== currentUserId && message.status !== 'READ')
@@ -19,24 +19,27 @@
     <!-- Чекбокс -->
     <div
       v-if="isSelectionMode"
-      class="absolute left-0 top-1/2 -translate-y-1/2 z-10 ml-2"
+      class="absolute top-1/2 left-0 z-10 ml-2 -translate-y-1/2"
       @click.stop
     >
       <input
         type="checkbox"
         :checked="isSelected"
         @change="$emit('select', message.id)"
-        class="w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+        class="h-5 w-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
       />
     </div>
 
     <!-- Блок сообщения -->
     <div
       :class="[
-        'relative max-w-[85%] min-w-0 shadow-[0_0_2px_rgba(0,0,0,0.3)] dark:shadow-gray-500 px-3 py-2 transition-all',
+        `relative max-w-[85%] min-w-0 px-3 py-2 shadow-[0_0_2px_rgba(0,0,0,0.3)] transition-all
+        dark:shadow-gray-500`,
         message.senderId === currentUserId
-          ? 'bg-[#cae5fc] dark:bg-[#53299b] dark:text-white own-message rounded-t-2xl rounded-l-2xl shadow-2xl text-[#000000]'
-          : 'bg-white dark:bg-gray-800 text-gray-900 dark:text-white other-message rounded-t-2xl rounded-r-2xl',
+          ? `own-message rounded-t-2xl rounded-l-2xl bg-[#cae5fc] text-[#000000] shadow-2xl
+            dark:bg-[#53299b] dark:text-white`
+          : `other-message rounded-t-2xl rounded-r-2xl bg-white text-gray-900 dark:bg-gray-800
+            dark:text-white`,
         isSelectionMode ? 'ml-7' : '',
       ]"
     >
@@ -44,10 +47,12 @@
       <div
         v-if="message.replyContext"
         :class="[
-          'border-l-4 rounded-md px-2 py-1 mb-1 text-sl cursor-pointer transition',
+          'text-sl mb-1 cursor-pointer rounded-md border-l-4 px-2 py-1 transition',
           message.senderId === currentUserId
-            ? 'border-blue-300 bg-gray-100 dark:bg-gray-900/40 hover:bg-blue-200 dark:hover:bg-blue-800/60'
-            : 'border-blue-400 bg-gray-100 dark:bg-gray-700/60 hover:bg-gray-200 dark:hover:bg-gray-700',
+            ? `border-blue-300 bg-gray-100 hover:bg-blue-200 dark:bg-gray-900/40
+              dark:hover:bg-blue-800/60`
+            : `border-blue-400 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700/60
+              dark:hover:bg-gray-700`,
         ]"
         @click.stop="scrollToOriginalMessage"
       >
@@ -67,7 +72,7 @@
       </div>
 
       <!-- ===== КОЛЛАЖ ИЗОБРАЖЕНИЙ ===== -->
-      <div v-if="imageAttachments.length" class="grid grid-cols-2 gap-1 mb-2">
+      <div v-if="imageAttachments.length" class="mb-2 grid grid-cols-2 gap-1">
         <div
           v-for="(att, idx) in imageAttachments"
           :key="att.fileKey"
@@ -75,15 +80,17 @@
             imageAttachments.length === 1 ? 'col-span-2' : 'col-span-1',
             imageAttachments.length === 3 && idx === 2 ? 'col-span-2' : '',
           ]"
-          class="min-w-35 min-h-35 relative aspect-square overflow-hidden rounded-lg bg-gray-200 dark:bg-gray-700"
+          class="relative aspect-square min-h-35 min-w-35 overflow-hidden rounded-lg bg-gray-200
+            dark:bg-gray-700"
         >
           <!-- Скелетон -->
           <div
             v-if="attachmentLoading[att.fileKey]"
-            class="absolute inset-0 flex flex-col items-center justify-center bg-gray-200 dark:bg-gray-700 animate-pulse"
+            class="absolute inset-0 flex animate-pulse flex-col items-center justify-center
+              bg-gray-200 dark:bg-gray-700"
           >
             <svg
-              class="w-10 h-10 text-gray-400 dark:text-gray-500"
+              class="h-10 w-10 text-gray-400 dark:text-gray-500"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -101,11 +108,12 @@
           <!-- Ошибка -->
           <div
             v-else-if="attachmentError[att.fileKey]"
-            class="absolute inset-0 flex flex-col items-center justify-center bg-gray-100 dark:bg-gray-800 cursor-pointer"
+            class="absolute inset-0 flex cursor-pointer flex-col items-center justify-center
+              bg-gray-100 dark:bg-gray-800"
             @click="retryLoad(att.fileKey)"
           >
             <svg
-              class="w-10 h-10 text-red-500"
+              class="h-10 w-10 text-red-500"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -117,9 +125,9 @@
                 d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
               />
             </svg>
-            <span class="text-xs text-red-500 mt-1">Ошибка</span>
+            <span class="mt-1 text-xs text-red-500">Ошибка</span>
             <svg
-              class="w-6 h-6 text-blue-500 mt-1 hover:scale-110 transition-transform"
+              class="mt-1 h-6 w-6 text-blue-500 transition-transform hover:scale-110"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -139,26 +147,27 @@
             v-else-if="mediaStore.urlCache[att.fileKey]?.url"
             :src="mediaStore.urlCache[att.fileKey]?.url"
             :alt="att.fileName"
-            class="w-full h-full object-cover cursor-pointer"
+            class="h-full w-full cursor-pointer object-cover"
             @click="openImage(att.fileKey)"
             @error="handleImageError(att.fileKey)"
           />
 
-          <div v-else class="absolute inset-0 bg-gray-200 dark:bg-gray-700 animate-pulse"></div>
+          <div v-else class="absolute inset-0 animate-pulse bg-gray-200 dark:bg-gray-700"></div>
         </div>
       </div>
 
       <!-- ===== ОСТАЛЬНЫЕ ВЛОЖЕНИЯ ===== -->
-      <div v-if="otherAttachments.length" class="flex flex-col gap-2 mb-2">
+      <div v-if="otherAttachments.length" class="mb-2 flex flex-col gap-2">
         <div v-for="attachment in otherAttachments" :key="attachment.fileKey" class="w-full">
           <!-- Видео -->
           <div v-if="attachment.mimeType.startsWith('video/')">
             <div
               v-if="attachmentLoading[attachment.fileKey]"
-              class="flex flex-col items-center justify-center h-40 bg-gray-200 dark:bg-gray-700 rounded-lg animate-pulse"
+              class="flex h-40 animate-pulse flex-col items-center justify-center rounded-lg
+                bg-gray-200 dark:bg-gray-700"
             >
               <svg
-                class="w-12 h-12 text-gray-400 dark:text-gray-500"
+                class="h-12 w-12 text-gray-400 dark:text-gray-500"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -174,11 +183,12 @@
             </div>
             <div
               v-else-if="attachmentError[attachment.fileKey]"
-              class="flex flex-col items-center justify-center h-40 bg-gray-100 dark:bg-gray-800 rounded-lg cursor-pointer"
+              class="flex h-40 cursor-pointer flex-col items-center justify-center rounded-lg
+                bg-gray-100 dark:bg-gray-800"
               @click="retryLoad(attachment.fileKey)"
             >
               <svg
-                class="w-10 h-10 text-red-500"
+                class="h-10 w-10 text-red-500"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -190,9 +200,9 @@
                   d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                 />
               </svg>
-              <span class="text-xs text-red-500 mt-1">Ошибка</span>
+              <span class="mt-1 text-xs text-red-500">Ошибка</span>
               <svg
-                class="w-6 h-6 text-blue-500 mt-1 hover:scale-110 transition-transform"
+                class="mt-1 h-6 w-6 text-blue-500 transition-transform hover:scale-110"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -209,7 +219,7 @@
             <video
               v-else-if="mediaStore.urlCache[attachment.fileKey]?.url"
               controls
-              class="max-w-full max-h-90 rounded-lg"
+              class="max-h-90 max-w-full rounded-lg"
               :key="mediaStore.urlCache[attachment.fileKey]?.url"
             >
               <source
@@ -219,10 +229,11 @@
             </video>
             <div
               v-else
-              class="flex flex-col items-center justify-center h-40 bg-gray-200 dark:bg-gray-700 rounded-lg animate-pulse"
+              class="flex h-40 animate-pulse flex-col items-center justify-center rounded-lg
+                bg-gray-200 dark:bg-gray-700"
             >
               <svg
-                class="w-12 h-12 text-gray-400 dark:text-gray-500"
+                class="h-12 w-12 text-gray-400 dark:text-gray-500"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -243,10 +254,11 @@
             <!-- Скелетон -->
             <div
               v-if="attachmentLoading[attachment.fileKey]"
-              class="flex items-center gap-3 p-3 h-16 bg-gray-100 dark:bg-gray-700 rounded-lg animate-pulse"
+              class="flex h-16 animate-pulse items-center gap-3 rounded-lg bg-gray-100 p-3
+                dark:bg-gray-700"
             >
               <svg
-                class="w-8 h-8 text-gray-400 dark:text-gray-500"
+                class="h-8 w-8 text-gray-400 dark:text-gray-500"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -258,19 +270,20 @@
                   d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"
                 />
               </svg>
-              <div class="flex-1 min-w-0">
-                <div class="h-4 w-3/4 bg-gray-300 dark:bg-gray-600 rounded"></div>
-                <div class="h-3 w-1/4 bg-gray-300 dark:bg-gray-600 rounded mt-1"></div>
+              <div class="min-w-0 flex-1">
+                <div class="h-4 w-3/4 rounded bg-gray-300 dark:bg-gray-600"></div>
+                <div class="mt-1 h-3 w-1/4 rounded bg-gray-300 dark:bg-gray-600"></div>
               </div>
             </div>
             <!-- Ошибка -->
             <div
               v-else-if="attachmentError[attachment.fileKey]"
-              class="flex items-center gap-3 p-3 h-16 bg-gray-100 dark:bg-gray-700 rounded-lg cursor-pointer"
+              class="flex h-16 cursor-pointer items-center gap-3 rounded-lg bg-gray-100 p-3
+                dark:bg-gray-700"
               @click="retryLoad(attachment.fileKey)"
             >
               <svg
-                class="w-8 h-8 text-red-500"
+                class="h-8 w-8 text-red-500"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -282,9 +295,9 @@
                   d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                 />
               </svg>
-              <span class="text-red-500 text-sm">Ошибка</span>
+              <span class="text-sm text-red-500">Ошибка</span>
               <svg
-                class="w-5 h-5 text-blue-500 ml-auto hover:scale-110 transition-transform"
+                class="ml-auto h-5 w-5 text-blue-500 transition-transform hover:scale-110"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -296,16 +309,17 @@
                   d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
                 />
               </svg>
-              <span class="text-blue-500 text-sm">Повторить</span>
+              <span class="text-sm text-blue-500">Повторить</span>
             </div>
             <!-- Кликабельный блок документа -->
             <div
               v-else-if="mediaStore.urlCache[attachment.fileKey]?.url"
-              class="flex items-center gap-3 p-3 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition cursor-pointer"
+              class="flex cursor-pointer items-center gap-3 rounded-lg bg-gray-100 p-3 transition
+                hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600"
               @click="openFileOptions(attachment)"
             >
               <svg
-                class="w-8 h-8 text-gray-500 dark:text-gray-400"
+                class="h-8 w-8 text-gray-500 dark:text-gray-400"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -317,12 +331,12 @@
                   d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"
                 />
               </svg>
-              <div class="flex-1 min-w-0">
-                <div class="font-medium truncate">{{ attachment.fileName }}</div>
+              <div class="min-w-0 flex-1">
+                <div class="truncate font-medium">{{ attachment.fileName }}</div>
                 <div class="text-xs text-gray-500">{{ formatSize(attachment.size) }}</div>
               </div>
               <svg
-                class="w-5 h-5 text-gray-400 flex-shrink-0"
+                class="h-5 w-5 flex-shrink-0 text-gray-400"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -338,10 +352,11 @@
             <!-- Заглушка -->
             <div
               v-else
-              class="flex items-center gap-3 p-3 h-16 bg-gray-100 dark:bg-gray-700 rounded-lg animate-pulse"
+              class="flex h-16 animate-pulse items-center gap-3 rounded-lg bg-gray-100 p-3
+                dark:bg-gray-700"
             >
               <svg
-                class="w-8 h-8 text-gray-400 dark:text-gray-500"
+                class="h-8 w-8 text-gray-400 dark:text-gray-500"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -353,9 +368,9 @@
                   d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"
                 />
               </svg>
-              <div class="flex-1 min-w-0">
-                <div class="h-4 w-3/4 bg-gray-300 dark:bg-gray-600 rounded"></div>
-                <div class="h-3 w-1/4 bg-gray-300 dark:bg-gray-600 rounded mt-1"></div>
+              <div class="min-w-0 flex-1">
+                <div class="h-4 w-3/4 rounded bg-gray-300 dark:bg-gray-600"></div>
+                <div class="mt-1 h-3 w-1/4 rounded bg-gray-300 dark:bg-gray-600"></div>
               </div>
             </div>
           </div>
@@ -363,16 +378,16 @@
       </div>
 
       <!-- Текст -->
-      <p v-if="message.text" class="text-base break-words pr-2">{{ message.text }}</p>
+      <p v-if="message.text" class="pr-2 text-base break-words">{{ message.text }}</p>
 
       <!-- Время и статусы -->
       <div
         :class="[
-          'flex items-center mt-1',
+          'mt-1 flex items-center',
           message.senderId === currentUserId ? 'justify-end' : 'justify-start',
         ]"
       >
-        <span class="text-xs mr-1 opacity-80">{{ formattedTime }}</span>
+        <span class="mr-1 text-xs opacity-80">{{ formattedTime }}</span>
         <template v-if="message.senderId === currentUserId">
           <span
             v-if="['SENT', 'DELIVERED', 'READ'].includes(message.status)"
@@ -382,7 +397,7 @@
           <span v-if="['DELIVERED', 'READ'].includes(message.status)" class="text-xs text-green-600"
             >✓</span
           >
-          <span v-if="message.status === 'READ'" class="text-xs ml-1">👁️</span>
+          <span v-if="message.status === 'READ'" class="ml-1 text-xs">👁️</span>
         </template>
       </div>
     </div>
@@ -395,15 +410,16 @@
         @click.self="closeFileModal"
       >
         <div
-          class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl p-6 max-w-sm w-full mx-4 transform transition-all"
+          class="mx-4 w-full max-w-sm transform rounded-xl bg-white p-6 shadow-2xl transition-all
+            dark:bg-gray-800"
         >
-          <div class="flex items-center justify-between mb-4">
+          <div class="mb-4 flex items-center justify-between">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Действие с файлом</h3>
             <button
               @click="closeFileModal"
-              class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition"
+              class="text-gray-400 transition hover:text-gray-600 dark:hover:text-gray-300"
             >
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
@@ -414,7 +430,7 @@
             </button>
           </div>
 
-          <div class="mb-4 text-sm text-gray-600 dark:text-gray-300 break-all">
+          <div class="mb-4 text-sm break-all text-gray-600 dark:text-gray-300">
             <span class="font-medium">{{ selectedFile?.fileName }}</span>
             <span class="ml-2 text-gray-400">({{ formatSize(selectedFile?.size) }})</span>
           </div>
@@ -422,7 +438,8 @@
           <!-- Сообщение об ошибке скачивания -->
           <div
             v-if="downloadError"
-            class="mb-3 p-2 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 text-sm rounded-lg"
+            class="mb-3 rounded-lg bg-red-100 p-2 text-sm text-red-700 dark:bg-red-900/30
+              dark:text-red-300"
           >
             {{ downloadError }}
           </div>
@@ -430,9 +447,10 @@
           <div class="flex flex-col gap-3">
             <button
               @click="openFile"
-              class="flex items-center justify-center gap-3 px-4 py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition font-medium"
+              class="flex items-center justify-center gap-3 rounded-lg bg-blue-500 px-4 py-3
+                font-medium text-white transition hover:bg-blue-600"
             >
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
@@ -452,11 +470,13 @@
             <button
               @click="downloadFile"
               :disabled="isDownloading"
-              class="flex items-center justify-center gap-3 px-4 py-3 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed text-gray-800 dark:text-white rounded-lg transition font-medium"
+              class="flex items-center justify-center gap-3 rounded-lg bg-gray-200 px-4 py-3
+                font-medium text-gray-800 transition hover:bg-gray-300 disabled:cursor-not-allowed
+                disabled:opacity-50 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
             >
               <svg
                 v-if="isDownloading"
-                class="w-5 h-5 animate-spin"
+                class="h-5 w-5 animate-spin"
                 fill="none"
                 viewBox="0 0 24 24"
               >
@@ -474,7 +494,7 @@
                   d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                 />
               </svg>
-              <svg v-else class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg v-else class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
@@ -488,7 +508,8 @@
 
           <button
             @click="closeFileModal"
-            class="mt-3 w-full text-center text-sm text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition"
+            class="mt-3 w-full text-center text-sm text-gray-400 transition hover:text-gray-600
+              dark:hover:text-gray-300"
           >
             Отмена
           </button>

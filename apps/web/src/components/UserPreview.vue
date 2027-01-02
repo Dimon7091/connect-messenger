@@ -1,30 +1,31 @@
 <template>
   <div
     @click="handleClick"
-    class="flex items-center gap-4 p-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 transition rounded-lg"
+    class="flex cursor-pointer items-center gap-4 rounded-lg p-3 transition hover:bg-gray-50
+      dark:hover:bg-gray-800"
   >
     <!-- Аватар с индикатором статуса -->
-    <div class="shrink-0 relative">
+    <div class="relative shrink-0">
       <div
         :class="[
-          'w-14 h-14 rounded-full flex items-center justify-center shadow-xl text-white text-xl font-bold uppercase',
+          `flex h-14 w-14 items-center justify-center rounded-full text-xl font-bold text-white
+          uppercase shadow-xl`,
           avatarGradientClass,
         ]"
       >
         <img
           v-if="avatarUrl"
           :src="avatarUrl"
-          class="w-full h-full rounded-full object-cover"
+          class="h-full w-full rounded-full object-cover"
           alt="avatar"
         />
         <span v-else>{{ initials }}</span>
       </div>
-
     </div>
 
-    <div class="flex-1 min-w-0 border-b border-b-gray-200 dark:border-b-gray-700 pb-3">
+    <div class="min-w-0 flex-1 border-b border-b-gray-200 pb-3 dark:border-b-gray-700">
       <!-- Полное имя -->
-      <h3 class="font-medium text-black dark:text-white text-xl truncate">
+      <h3 class="truncate text-xl font-medium text-black dark:text-white">
         {{ displayName }}
       </h3>
       <!-- Статус (онлайн/офлайн) -->

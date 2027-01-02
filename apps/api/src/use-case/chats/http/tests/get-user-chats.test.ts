@@ -23,12 +23,41 @@ describe('GET /api/v1/chats (GetUserChatsUseCase)', () => {
   });
 
   async function seedChatsScenario() {
-    const alice = await createUserInDb(testApp.db, testApp.hashService, 'alice', 'Alice', '12345678', 'user');
-    const bob = await createUserInDb(testApp.db, testApp.hashService, 'bob', 'Bob', '12345678', 'user');
-    const alex = await createUserInDb(testApp.db, testApp.hashService, 'alex', 'Alex', '12345678', 'user');
+    const alice = await createUserInDb(
+      testApp.db,
+      testApp.hashService,
+      'alice',
+      'Alice',
+      '12345678',
+      'user'
+    );
+    const bob = await createUserInDb(
+      testApp.db,
+      testApp.hashService,
+      'bob',
+      'Bob',
+      '12345678',
+      'user'
+    );
+    const alex = await createUserInDb(
+      testApp.db,
+      testApp.hashService,
+      'alex',
+      'Alex',
+      '12345678',
+      'user'
+    );
 
-    const aliceToken = testApp.jwt.sign({ sub: alice.id, preferred_username: alice.userName, role: alice.role });
-    const bobToken = testApp.jwt.sign({ sub: bob.id, preferred_username: bob.userName, role: bob.role });
+    const aliceToken = testApp.jwt.sign({
+      sub: alice.id,
+      preferred_username: alice.userName,
+      role: alice.role,
+    });
+    const bobToken = testApp.jwt.sign({
+      sub: bob.id,
+      preferred_username: bob.userName,
+      role: bob.role,
+    });
 
     const chatAliceBob = await createDirectChatInDb(testApp.db, alice.id, bob.id);
     const chatAliceAlex = await createDirectChatInDb(testApp.db, alice.id, alex.id);
@@ -49,7 +78,8 @@ describe('GET /api/v1/chats (GetUserChatsUseCase)', () => {
   // MARK: - Позитивные сценарии
   describe('Positive group', () => {
     it('returns 200 and only chats where Alice is a participant', async () => {
-      const { alice, bob, alex, aliceToken, chatAliceBob, chatAliceAlex } = await seedChatsScenario();
+      const { alice, bob, alex, aliceToken, chatAliceBob, chatAliceAlex } =
+        await seedChatsScenario();
 
       const response = await testApp.inject({
         method: 'GET',
@@ -111,7 +141,14 @@ describe('GET /api/v1/chats (GetUserChatsUseCase)', () => {
     });
 
     it('returns 200 and empty array when user has no chats', async () => {
-      const lonelyUser = await createUserInDb(testApp.db, testApp.hashService, 'lonely', 'Lonely', '12345678', 'user');
+      const lonelyUser = await createUserInDb(
+        testApp.db,
+        testApp.hashService,
+        'lonely',
+        'Lonely',
+        '12345678',
+        'user'
+      );
       const token = testApp.jwt.sign({
         sub: lonelyUser.id,
         preferred_username: lonelyUser.userName,

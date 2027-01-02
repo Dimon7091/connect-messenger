@@ -2,19 +2,20 @@
   <main
     ref="container"
     :style="{ backgroundImage: `url(${chatBg})` }"
-    class="flex-1 overflow-y-auto bg-no-repeat bg-center bg-cover dark:bg-gray-900 pb-6"
+    class="flex-1 overflow-y-auto bg-cover bg-center bg-no-repeat pb-6 dark:bg-gray-900"
     @scroll="handleScroll"
   >
     <!-- Заглушка, если сообщений нет и загрузка закончена -->
     <div
       v-if="!isLoadingHistory && messages.length === 0"
-      class="flex flex-col items-center justify-center h-64 text-center px-4"
+      class="flex h-64 flex-col items-center justify-center px-4 text-center"
     >
       <div
-        class="w-20 h-20 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mb-4"
+        class="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-gray-100
+          dark:bg-gray-800"
       >
         <svg
-          class="w-10 h-10 text-gray-400 dark:text-gray-500"
+          class="h-10 w-10 text-gray-400 dark:text-gray-500"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -27,15 +28,16 @@
           />
         </svg>
       </div>
-      <p class="text-gray-500 dark:text-gray-400 font-medium text-xl">Нет сообщений</p>
-      <p class="text-gray-400 dark:text-gray-500 mt-1">Начните новый диалог</p>
+      <p class="text-xl font-medium text-gray-500 dark:text-gray-400">Нет сообщений</p>
+      <p class="mt-1 text-gray-400 dark:text-gray-500">Начните новый диалог</p>
     </div>
 
     <template v-for="group in groupedMessages" :key="group.dateKey">
       <!-- Разделитель даты -->
-      <div class="flex justify-center my-4">
+      <div class="my-4 flex justify-center">
         <div
-          class="bg-gray-200 dark:bg-gray-700 rounded-full px-4 py-1 text-gray-700 dark:text-gray-200 shadow-sm"
+          class="rounded-full bg-gray-200 px-4 py-1 text-gray-700 shadow-sm dark:bg-gray-700
+            dark:text-gray-200"
         >
           {{ group.dateLabel }}
         </div>
@@ -55,7 +57,7 @@
       </TransitionGroup>
     </template>
     <div v-if="isLoadingMore" class="flex justify-center py-2">
-      <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-gray-500"></div>
+      <div class="h-5 w-5 animate-spin rounded-full border-b-2 border-gray-500"></div>
     </div>
   </main>
 </template>

@@ -1,18 +1,20 @@
 <template>
   <div
-    class="bg-linear-to-r from-indigo-600 to-cyan-600 dark:from-gray-800 dark:to-gray-900 dark:bg-linear-to-r py-2.5 px-3"
+    class="bg-linear-to-r from-indigo-600 to-cyan-600 px-3 py-2.5 dark:bg-linear-to-r
+      dark:from-gray-800 dark:to-gray-900"
   >
-    <div class="flex items-center justify-between gap-">
+    <div class="gap- flex items-center justify-between">
       <!-- Чаты с бейджем -->
       <button
         @click="goToChats"
-        class="flex-1 flex flex-col items-center gap-1.5 text-white font-semibold rounded-xl py-2 px-2 transition-all duration-200 relative group cursor-pointer"
+        class="group relative flex flex-1 cursor-pointer flex-col items-center gap-1.5 rounded-xl
+          px-2 py-2 font-semibold text-white transition-all duration-200"
         :class="[
-          isActive('/chats') ? 'bg-white/25 backdrop-blur-sm shadow-lg' : 'hover:bg-white/10',
+          isActive('/chats') ? 'bg-white/25 shadow-lg backdrop-blur-sm' : 'hover:bg-white/10',
         ]"
       >
         <div class="relative">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
@@ -22,7 +24,8 @@
           </svg>
           <span
             v-if="chatStore.unreadChatsCount > 0"
-            class="absolute -top-2 -right-2.5 bg-red-500 text-white text-sm font-bold rounded-full min-w-5 h-5 flex items-center justify-center"
+            class="absolute -top-2 -right-2.5 flex h-5 min-w-5 items-center justify-center
+              rounded-full bg-red-500 text-sm font-bold text-white"
           >
             {{ chatStore.unreadChatsCount }}
           </span>
@@ -32,13 +35,14 @@
 
       <button
         @click="goToSettings"
-        class="flex-1 flex flex-col items-center gap-1.5 text-white font-semibold rounded-xl py-2 px-2 transition-all duration-200 group cursor-pointer"
+        class="group flex flex-1 cursor-pointer flex-col items-center gap-1.5 rounded-xl px-2 py-2
+          font-semibold text-white transition-all duration-200"
         :class="[
-          isActive('/settings') ? 'bg-white/20 backdrop-blur-sm shadow-lg' : 'hover:bg-white/10',
+          isActive('/settings') ? 'bg-white/20 shadow-lg backdrop-blur-sm' : 'hover:bg-white/10',
         ]"
       >
         <svg
-          class="w-6 h-6 transition-transform duration-200 group-hover:rotate-90"
+          class="h-6 w-6 transition-transform duration-200 group-hover:rotate-90"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -61,13 +65,14 @@
 
       <button
         @click="goToProfile"
-        class="flex-1 flex flex-col items-center gap-1.5 text-white font-semibold rounded-xl py-2 px-2 transition-all duration-200 group cursor-pointer"
+        class="group flex flex-1 cursor-pointer flex-col items-center gap-1.5 rounded-xl px-2 py-2
+          font-semibold text-white transition-all duration-200"
         :class="[
-          isActive('/profile') ? 'bg-white/20 backdrop-blur-sm shadow-lg' : 'hover:bg-white/10',
+          isActive('/profile') ? 'bg-white/20 shadow-lg backdrop-blur-sm' : 'hover:bg-white/10',
         ]"
       >
         <svg
-          class="w-6 h-6 transition-transform duration-200 group-hover:scale-110"
+          class="h-6 w-6 transition-transform duration-200 group-hover:scale-110"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"

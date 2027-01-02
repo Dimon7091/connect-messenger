@@ -1,7 +1,8 @@
 <template>
   <div
     id="app"
-    class="relative h-[100dvh] max-w-5xl mx-auto shadow-[15px_0_15px_-5px_rgba(0,0,0,0.15),-15px_0_15px_-5px_rgba(0,0,0,0.15)]"
+    class="relative mx-auto h-[100dvh] max-w-5xl
+      shadow-[15px_0_15px_-5px_rgba(0,0,0,0.15),-15px_0_15px_-5px_rgba(0,0,0,0.15)]"
   >
     <div id="modal-root"></div>
     <router-view />

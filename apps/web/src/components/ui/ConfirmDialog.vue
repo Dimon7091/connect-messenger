@@ -16,33 +16,35 @@
       >
         <div class="absolute inset-0 bg-black/40"></div>
         <div
-          class="relative bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-sm w-full mx-4 p-6"
+          class="relative mx-4 w-full max-w-sm rounded-lg bg-white p-6 shadow-xl dark:bg-gray-800"
           @click.stop
         >
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">
             {{ title }}
           </h3>
-          <p class="text-gray-600 dark:text-gray-300 mb-6">
+          <p class="mb-6 text-gray-600 dark:text-gray-300">
             {{ description }}
           </p>
           <div class="flex justify-between gap-6">
             <button
               v-if="showCancel"
               @click="close"
-              class="px-4 py-2 border border-gray-200 rounded-md text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+              class="rounded-md border border-gray-200 px-4 py-2 text-gray-700 transition
+                hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
             >
               {{ cancelText }}
             </button>
             <button
               @click="confirm"
-              class="px-4 py-2 rounded-md text-white transition flex items-center gap-2 justify-center min-w-[100px]"
+              class="flex min-w-[100px] items-center justify-center gap-2 rounded-md px-4 py-2
+                text-white transition"
               :class="confirmButtonClass"
               :disabled="loading"
             >
               <!-- Спиннер -->
               <svg
                 v-if="loading"
-                class="animate-spin h-5 w-5 text-white"
+                class="h-5 w-5 animate-spin text-white"
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
                 viewBox="0 0 24 24"

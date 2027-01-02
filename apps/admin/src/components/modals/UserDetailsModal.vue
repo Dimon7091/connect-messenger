@@ -4,27 +4,28 @@
     class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
     @click.self="handleClose"
   >
-    <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full mx-4 max-h-[90vh] overflow-y-auto">
+    <div class="mx-4 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-white shadow-2xl">
       <!-- Заголовок -->
-      <div class="bg-blue-500 py-3 px-6 rounded-t-xl flex justify-between items-center">
+      <div class="flex items-center justify-between rounded-t-xl bg-blue-500 px-6 py-3">
         <h3 class="text-lg font-bold text-white">Детали пользователя</h3>
-        <button @click="handleClose" class="text-white hover:text-gray-200 transition">✕</button>
+        <button @click="handleClose" class="text-white transition hover:text-gray-200">✕</button>
       </div>
 
       <!-- Тело -->
-      <div class="p-6 space-y-4" v-if="user">
+      <div class="space-y-4 p-6" v-if="user">
         <!-- Аватар и имя -->
         <div class="flex items-center gap-4">
           <div
             :class="[
-              'w-20 h-20 rounded-full bg-linear-to-br text-white flex items-center justify-center font-bold text-2xl uppercase shadow-sm',
+              `flex h-20 w-20 items-center justify-center rounded-full bg-linear-to-br text-2xl
+              font-bold text-white uppercase shadow-sm`,
               avatarGradientClass(user.id),
             ]"
           >
             <img
               v-if="user.avatarThumbUrl"
               :src="user.avatarThumbUrl"
-              class="w-full h-full rounded-full object-cover"
+              class="h-full w-full rounded-full object-cover"
               alt="аватар"
             />
             <span v-else-if="isDeleted">
@@ -53,7 +54,8 @@
             <div class="flex flex-col items-start">
               <span
                 v-if="isAdmin"
-                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 mb-1"
+                class="mb-1 inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs
+                  font-medium text-blue-800"
               >
                 👑 Администратор
               </span>
@@ -64,19 +66,19 @@
         </div>
 
         <!-- Детали -->
-        <div class="grid grid-cols-2 gap-4 pt-2 border-t border-gray-100">
+        <div class="grid grid-cols-2 gap-4 border-t border-gray-100 pt-2">
           <div>
-            <p class="text-xs text-gray-400 uppercase font-bold">Статус</p>
-            <p class="text-gray-800 font-medium">
+            <p class="text-xs font-bold text-gray-400 uppercase">Статус</p>
+            <p class="font-medium text-gray-800">
               <span
                 :class="[
-                  'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold',
+                  'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold',
                   getStatusColor(user.isOnline),
                 ]"
               >
                 <span
                   :class="[
-                    'w-1.5 h-1.5 rounded-full',
+                    'h-1.5 w-1.5 rounded-full',
                     getStatusDotColor(user.isOnline),
                     user.isOnline === true ? 'animate-pulse' : '',
                   ]"
@@ -86,20 +88,20 @@
             </p>
           </div>
           <div>
-            <p class="text-xs text-gray-400 uppercase font-bold">ID</p>
-            <p class="text-gray-800 font-medium text-sm">{{ user.id }}</p>
+            <p class="text-xs font-bold text-gray-400 uppercase">ID</p>
+            <p class="text-sm font-medium text-gray-800">{{ user.id }}</p>
           </div>
           <div>
-            <p class="text-xs text-gray-400 uppercase font-bold">Дата регистрации</p>
-            <p class="text-gray-800 text-sm">{{ formatDate(user.createdAt) }}</p>
+            <p class="text-xs font-bold text-gray-400 uppercase">Дата регистрации</p>
+            <p class="text-sm text-gray-800">{{ formatDate(user.createdAt) }}</p>
           </div>
           <div>
-            <p class="text-xs text-gray-400 uppercase font-bold">Последний визит</p>
-            <p class="text-gray-800 text-sm">{{ formatDate(user.lastSeenAt) }}</p>
+            <p class="text-xs font-bold text-gray-400 uppercase">Последний визит</p>
+            <p class="text-sm text-gray-800">{{ formatDate(user.lastSeenAt) }}</p>
           </div>
 
           <div v-if="user.isBanned !== undefined" class="col-span-2">
-            <p class="text-xs text-gray-400 uppercase font-bold">Статус аккаунта</p>
+            <p class="text-xs font-bold text-gray-400 uppercase">Статус аккаунта</p>
             <p
               v-if="!isDeleted"
               class="text-sm font-medium"
@@ -124,13 +126,14 @@
         <!-- Действия (скрываем для администраторов) -->
         <div
           v-if="!isAdmin && !isDeleted"
-          class="flex flex-wrap gap-3 pt-4 border-t border-gray-200"
+          class="flex flex-wrap gap-3 border-t border-gray-200 pt-4"
         >
           <button
             @click="handleToggleBlock"
             :disabled="loading"
             :class="[
-              'flex-1 min-w-[120px] px-4 py-2 rounded-lg font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2',
+              `flex min-w-[120px] flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2
+              text-sm font-bold transition-all duration-200`,
               user?.isBanned
                 ? 'bg-green-500 hover:bg-green-600 disabled:bg-green-300'
                 : 'bg-yellow-500 hover:bg-yellow-600 disabled:bg-yellow-300',
@@ -138,7 +141,7 @@
           >
             <span
               v-if="loading"
-              class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"
+              class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
             ></span>
             <span v-else>{{ user?.isBanned ? '🔓 Разблокировать' : '🔒 Заблокировать' }}</span>
           </button>
@@ -146,34 +149,38 @@
           <button
             @click="handleDelete"
             :disabled="loading"
-            class="flex-1 min-w-[120px] px-4 py-2 bg-red-500 hover:bg-red-600 disabled:bg-red-300 text-white rounded-lg font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2"
+            class="flex min-w-[120px] flex-1 items-center justify-center gap-2 rounded-lg bg-red-500
+              px-4 py-2 text-sm font-bold text-white transition-all duration-200 hover:bg-red-600
+              disabled:bg-red-300"
           >
             <span
               v-if="loading"
-              class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"
+              class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
             ></span>
             <span v-else>🗑️ Удалить</span>
           </button>
 
           <button
             @click="handleClose"
-            class="flex-1 min-w-[120px] px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-bold text-sm transition"
+            class="min-w-[120px] flex-1 rounded-lg bg-gray-200 px-4 py-2 text-sm font-bold
+              text-gray-700 transition hover:bg-gray-300"
           >
             Закрыть
           </button>
         </div>
 
         <!-- Если админ – только кнопка "Закрыть" -->
-        <div v-else class="flex justify-end pt-4 border-t border-gray-200">
+        <div v-else class="flex justify-end border-t border-gray-200 pt-4">
           <button
             @click="handleClose"
-            class="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-bold text-sm transition"
+            class="rounded-lg bg-gray-200 px-6 py-2 text-sm font-bold text-gray-700 transition
+              hover:bg-gray-300"
           >
             Закрыть
           </button>
         </div>
 
-        <div v-if="errorMessage" class="text-red-600 text-sm bg-red-50 p-2 rounded">
+        <div v-if="errorMessage" class="rounded bg-red-50 p-2 text-sm text-red-600">
           {{ errorMessage }}
         </div>
       </div>
@@ -208,70 +215,70 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import type { UserAdminResponse } from '@messenger/shared-schema'
-import { getAvatarGradient, getInitialsFromName } from '@/utils/avatarGradient'
-import { useToastStore } from '@/stores/toastStore'
-import { useStatisticsStore } from '@/stores/usersStatisticStore'
-import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
+import { computed, ref } from 'vue';
+import type { UserAdminResponse } from '@messenger/shared-schema';
+import { getAvatarGradient, getInitialsFromName } from '@/utils/avatarGradient';
+import { useToastStore } from '@/stores/toastStore';
+import { useStatisticsStore } from '@/stores/usersStatisticStore';
+import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
 
-const toastStore = useToastStore()
-const statisticsStore = useStatisticsStore()
+const toastStore = useToastStore();
+const statisticsStore = useStatisticsStore();
 
 const props = defineProps<{
-  visible: boolean
-  user: UserAdminResponse
-  toggleBlock: (userId: string, isNoBanned: boolean) => Promise<UserAdminResponse>
-  deleteUser: (userId: string) => Promise<UserAdminResponse>
-}>()
+  visible: boolean;
+  user: UserAdminResponse;
+  toggleBlock: (userId: string, isNoBanned: boolean) => Promise<UserAdminResponse>;
+  deleteUser: (userId: string) => Promise<UserAdminResponse>;
+}>();
 
 const emit = defineEmits<{
-  (e: 'close'): void
-  (e: 'updateUser', user: UserAdminResponse): void
-}>()
+  (e: 'close'): void;
+  (e: 'updateUser', user: UserAdminResponse): void;
+}>();
 
 // Локальное состояние
-const loading = ref(false)
-const errorMessage = ref<string | null>(null)
+const loading = ref(false);
+const errorMessage = ref<string | null>(null);
 
 // Confirm-диалоги
-const showConfirmBlock = ref(false)
-const showConfirmDelete = ref(false)
+const showConfirmBlock = ref(false);
+const showConfirmDelete = ref(false);
 
 // Является ли пользователь администратором
 const isAdmin = computed(() => {
-  if (!props.user) return false
-  return props.user.role === 'admin'
-})
+  if (!props.user) return false;
+  return props.user.role === 'admin';
+});
 
 // Вычисляемые
 const fullName = computed(() => {
-  if (!props.user) return ''
-  const { firstName, lastName } = props.user
-  return `${firstName ?? ''} ${lastName ?? ''}`.trim() || 'Без имени'
-})
+  if (!props.user) return '';
+  const { firstName, lastName } = props.user;
+  return `${firstName ?? ''} ${lastName ?? ''}`.trim() || 'Без имени';
+});
 
 const confirmBlockTitle = computed(() => {
-  if (!props.user) return ''
-  return props.user.isBanned ? 'Разблокировать пользователя?' : 'Заблокировать пользователя?'
-})
+  if (!props.user) return '';
+  return props.user.isBanned ? 'Разблокировать пользователя?' : 'Заблокировать пользователя?';
+});
 
 const confirmBlockDescription = computed(() => {
-  if (!props.user) return ''
-  const action = props.user.isBanned ? 'разблокировать' : 'заблокировать'
-  return `Вы уверены, что хотите ${action} пользователя ${fullName.value}?`
-})
+  if (!props.user) return '';
+  const action = props.user.isBanned ? 'разблокировать' : 'заблокировать';
+  return `Вы уверены, что хотите ${action} пользователя ${fullName.value}?`;
+});
 
 const confirmBlockButtonClass = computed(() => {
-  if (!props.user) return 'bg-yellow-500 hover:bg-yellow-600'
+  if (!props.user) return 'bg-yellow-500 hover:bg-yellow-600';
   return props.user.isBanned
     ? 'bg-green-500 hover:bg-green-600'
-    : 'bg-yellow-500 hover:bg-yellow-600'
-})
+    : 'bg-yellow-500 hover:bg-yellow-600';
+});
 
 const formatDate = (dateString?: string | Date) => {
-  if (!dateString) return '—'
-  const date = new Date(dateString)
+  if (!dateString) return '—';
+  const date = new Date(dateString);
   return new Intl.DateTimeFormat('ru-RU', {
     day: '2-digit',
     month: '2-digit',
@@ -280,106 +287,106 @@ const formatDate = (dateString?: string | Date) => {
     minute: '2-digit',
   })
     .format(date)
-    .replace(',', '')
-}
+    .replace(',', '');
+};
 
 const getInitials = (user: UserAdminResponse) => {
-  const name = fullName.value
-  return getInitialsFromName(name)
-}
+  const name = fullName.value;
+  return getInitialsFromName(name);
+};
 
 const avatarGradientClass = (userId: string) => {
-  return getAvatarGradient(userId)
-}
+  return getAvatarGradient(userId);
+};
 
 const getStatusColor = (isOnline: boolean) => {
-  return isOnline === true ? 'bg-green-400 text-gray-900' : 'bg-gray-200 text-gray-600'
-}
+  return isOnline === true ? 'bg-green-400 text-gray-900' : 'bg-gray-200 text-gray-600';
+};
 
 const getStatusDotColor = (isOnline: boolean) => {
-  return isOnline === true ? 'bg-green-800' : 'bg-gray-500'
-}
+  return isOnline === true ? 'bg-green-800' : 'bg-gray-500';
+};
 
-const isDeleted = computed(() => !!props.user?.isDeleted)
+const isDeleted = computed(() => !!props.user?.isDeleted);
 
 // Обработчики
 const handleClose = () => {
-  emit('close')
-  errorMessage.value = null
-  loading.value = false
-}
+  emit('close');
+  errorMessage.value = null;
+  loading.value = false;
+};
 
 // ---- Блокировка / разблокировка ----
 const handleToggleBlock = () => {
-  if (!props.user) return
+  if (!props.user) return;
   if (isAdmin.value) {
-    errorMessage.value = 'Невозможно заблокировать администратора'
-    toastStore.error('Невозможно заблокировать администратора')
-    return
+    errorMessage.value = 'Невозможно заблокировать администратора';
+    toastStore.error('Невозможно заблокировать администратора');
+    return;
   }
-  showConfirmBlock.value = true
-}
+  showConfirmBlock.value = true;
+};
 
 const executeToggleBlock = async () => {
-  if (!props.user) return
+  if (!props.user) return;
 
-  loading.value = true
-  errorMessage.value = null
+  loading.value = true;
+  errorMessage.value = null;
 
   try {
-    const updatedUser = await props.toggleBlock(props.user.id, !props.user.isBanned)
-    emit('updateUser', updatedUser)
-    showConfirmBlock.value = false
+    const updatedUser = await props.toggleBlock(props.user.id, !props.user.isBanned);
+    emit('updateUser', updatedUser);
+    showConfirmBlock.value = false;
     toastStore.success(
       updatedUser.isBanned
         ? `Пользователь ${fullName.value} заблокирован`
         : `Пользователь ${fullName.value} разблокирован`
-    )
+    );
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Ошибка операции'
-    errorMessage.value = message
-    toastStore.error(`Не удалось выполнить операцию: ${message}`)
+    const message = err instanceof Error ? err.message : 'Ошибка операции';
+    errorMessage.value = message;
+    toastStore.error(`Не удалось выполнить операцию: ${message}`);
   } finally {
-    loading.value = false
+    loading.value = false;
   }
-}
+};
 
 // ---- Удаление ----
 const handleDelete = () => {
-  if (!props.user) return
+  if (!props.user) return;
   if (isAdmin.value) {
-    errorMessage.value = 'Невозможно удалить администратора'
-    toastStore.error('Невозможно удалить администратора')
-    return
+    errorMessage.value = 'Невозможно удалить администратора';
+    toastStore.error('Невозможно удалить администратора');
+    return;
   }
-  showConfirmDelete.value = true
-}
+  showConfirmDelete.value = true;
+};
 
 const executeDelete = async () => {
-  if (!props.user) return
+  if (!props.user) return;
 
-  loading.value = true
-  errorMessage.value = null
+  loading.value = true;
+  errorMessage.value = null;
 
   try {
     // Получаем обновлённого пользователя
-    const updatedUser = await props.deleteUser(props.user.id)
+    const updatedUser = await props.deleteUser(props.user.id);
     // Обновляем данные в родителе, чтобы модалка показала новый статус
-    emit('updateUser', updatedUser)
-    showConfirmDelete.value = false
+    emit('updateUser', updatedUser);
+    showConfirmDelete.value = false;
 
     // Обновляем статистику без запроса на сервер
-    statisticsStore.removeActiveUser()
+    statisticsStore.removeActiveUser();
 
-    toastStore.success(`Пользователь ${fullName.value} удалён (анонимизирован)`)
+    toastStore.success(`Пользователь ${fullName.value} удалён (анонимизирован)`);
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Ошибка удаления'
-    errorMessage.value = message
-    toastStore.error(`Не удалось удалить пользователя: ${message}`)
+    const message = err instanceof Error ? err.message : 'Ошибка удаления';
+    errorMessage.value = message;
+    toastStore.error(`Не удалось удалить пользователя: ${message}`);
   } finally {
-    loading.value = false
+    loading.value = false;
   }
-}
+};
 </script>
 
 <style scoped>

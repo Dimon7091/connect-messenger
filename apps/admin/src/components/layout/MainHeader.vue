@@ -1,6 +1,7 @@
 <template>
   <header
-    class="bg-linear-to-r from-indigo-600 to-cyan-600 px-6 py-2 flex justify-between items-center text-white shadow-lg"
+    class="flex items-center justify-between bg-linear-to-r from-indigo-600 to-cyan-600 px-6 py-2
+      text-white shadow-lg"
   >
     <div class="flex-1">
       <h1 class="text-xl font-semibold tracking-wide">Админ панель</h1>
@@ -11,10 +12,11 @@
       <div class="font-bold">Администатор:</div>
 
       <!-- Данные администратора -->
-      <div class="text-sm font-medium p-1">
+      <div class="p-1 text-sm font-medium">
         <div v-if="authStore.isLoading" class="flex items-center gap-2">
           <span
-            class="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"
+            class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/30
+              border-t-white"
           ></span>
           <span>Загрузка...</span>
         </div>
@@ -28,12 +30,12 @@
 </template>
 
 <script setup lang="ts">
-import { useAuthStore } from '@/stores/auth.store'
-import { onMounted } from 'vue'
+import { useAuthStore } from '@/stores/auth.store';
+import { onMounted } from 'vue';
 
-const authStore = useAuthStore()
+const authStore = useAuthStore();
 
 onMounted(() => {
-  authStore.init()
-})
+  authStore.init();
+});
 </script>

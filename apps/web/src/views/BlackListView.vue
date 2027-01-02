@@ -1,14 +1,16 @@
 <template>
-  <div class="bg-white dark:bg-gray-900 min-h-screen flex flex-col" @click="closeMenu">
+  <div class="flex min-h-screen flex-col bg-white dark:bg-gray-900" @click="closeMenu">
     <header
-      class="flex items-center py-3 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 pl-4 flex-shrink-0"
+      class="flex flex-shrink-0 items-center border-b border-gray-200 bg-white py-3 pl-4
+        dark:border-gray-700 dark:bg-gray-900"
     >
       <button
         @click="goBack"
-        class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition border border-gray-200 dark:border-gray-500"
+        class="rounded-full border border-gray-200 p-2 transition hover:bg-gray-100
+          dark:border-gray-500 dark:hover:bg-gray-700"
       >
         <svg
-          class="w-8 h-8 text-gray-700 dark:text-gray-300"
+          class="h-8 w-8 text-gray-700 dark:text-gray-300"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -25,12 +27,12 @@
     </header>
 
     <!-- Затемняющий оверлей -->
-    <div v-if="activeMenu" class="fixed inset-0 bg-black/50 z-40" @click="closeMenu"></div>
+    <div v-if="activeMenu" class="fixed inset-0 z-40 bg-black/50" @click="closeMenu"></div>
 
     <!-- Контент -->
-    <div v-if="loading" class="flex-1 flex items-start justify-center pt-30">
+    <div v-if="loading" class="flex flex-1 items-start justify-center pt-30">
       <svg
-        class="animate-spin h-10 w-10 text-blue-500 dark:text-gray-200"
+        class="h-10 w-10 animate-spin text-blue-500 dark:text-gray-200"
         xmlns="http://www.w3.org/2000/svg"
         fill="none"
         viewBox="0 0 24 24"
@@ -51,7 +53,7 @@
       </svg>
     </div>
 
-    <ul v-else-if="blockedUsers.length" class="flex-1 dark:bg-gray-700 pt-3 overflow-y-auto">
+    <ul v-else-if="blockedUsers.length" class="flex-1 overflow-y-auto pt-3 dark:bg-gray-700">
       <li
         v-for="user in blockedUsers"
         :key="user.id"
@@ -60,20 +62,22 @@
         @click.stop="closeMenu"
       >
         <div
-          class="flex items-center gap-3 p-2 bg-white dark:bg-gray-900 rounded-lg shadow cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 transition"
+          class="flex cursor-pointer items-center gap-3 rounded-lg bg-white p-2 shadow transition
+            hover:bg-gray-50 dark:bg-gray-900 dark:hover:bg-gray-800"
         >
           <!-- Аватар -->
-          <div class="shrink-0 relative">
+          <div class="relative shrink-0">
             <div
               :class="[
-                'w-10 h-10 rounded-full backdrop-blur-sm flex items-center justify-center shadow-xl text-white font-bold text-sl uppercase',
+                `text-sl flex h-10 w-10 items-center justify-center rounded-full font-bold
+                text-white uppercase shadow-xl backdrop-blur-sm`,
                 getAvatarClass(user),
               ]"
             >
               <img
                 v-if="user.avatarThumbUrl"
                 :src="user.avatarThumbUrl"
-                class="w-full h-full rounded-full object-cover"
+                class="h-full w-full rounded-full object-cover"
                 alt="avatar"
               />
               <span v-else-if="user.isDeleted">
@@ -99,8 +103,8 @@
           </div>
 
           <!-- Информация -->
-          <div class="flex-1 min-w-0">
-            <h3 class="font-medium text-black dark:text-gray-200 text-lg truncate">
+          <div class="min-w-0 flex-1">
+            <h3 class="truncate text-lg font-medium text-black dark:text-gray-200">
               {{ getDisplayName(user) }}
             </h3>
           </div>
@@ -114,10 +118,11 @@
             <!-- Иконка трёх точек (исчезает) -->
             <span
               @click.stop="toggleMenu(user.id)"
-              class="absolute inset-y-0 right-0 cursor-pointer rounded-full dark:hover:bg-gray-700 p-1 transition-all duration-300 flex items-center justify-center"
+              class="absolute inset-y-0 right-0 flex cursor-pointer items-center justify-center
+                rounded-full p-1 transition-all duration-300 dark:hover:bg-gray-700"
               :class="{
-                'opacity-0 scale-75 pointer-events-none': activeMenu === user.id,
-                'opacity-100 scale-100 pointer-events-auto': activeMenu !== user.id,
+                'pointer-events-none scale-75 opacity-0': activeMenu === user.id,
+                'pointer-events-auto scale-100 opacity-100': activeMenu !== user.id,
               }"
               style="width: 44px; height: 44px"
             >
@@ -127,7 +132,7 @@
                 viewBox="0 0 24 24"
                 stroke-width="1.5"
                 stroke="currentColor"
-                class="w-8 h-8 text-gray-400 dark:text-gray-200"
+                class="h-8 w-8 text-gray-400 dark:text-gray-200"
               >
                 <path
                   stroke-linecap="round"
@@ -141,7 +146,8 @@
             <button
               v-if="activeMenu === user.id"
               @click.stop="removeFromBlacklist(user.id)"
-              class="absolute inset-0 flex items-center justify-center p-1 bg-green-500 text-white font-semibold rounded-lg transition-all duration-300 animate-slide-in"
+              class="animate-slide-in absolute inset-0 flex items-center justify-center rounded-lg
+                bg-green-500 p-1 font-semibold text-white transition-all duration-300"
               :disabled="unblocking[user.id]"
               :class="{ 'opacity-50': unblocking[user.id] }"
               style="left: 0; right: 0"
@@ -149,7 +155,7 @@
               <span v-if="!unblocking[user.id]">Разблокировать</span>
               <span v-else class="flex items-center gap-1">
                 <svg
-                  class="animate-spin h-5 w-5 text-white"
+                  class="h-5 w-5 animate-spin text-white"
                   xmlns="http://www.w3.org/2000/svg"
                   fill="none"
                   viewBox="0 0 24 24"
@@ -175,7 +181,7 @@
         </div>
       </li>
     </ul>
-    <div v-else class="flex-1 flex items-start pt-30 justify-center text-gray-400 text-sl">
+    <div v-else class="text-sl flex flex-1 items-start justify-center pt-30 text-gray-400">
       Список пуст
     </div>
   </div>

@@ -1,5 +1,5 @@
 <template>
-  <div class="debug-panel bg-gray-800 text-white p-2 text-xs flex gap-4">
+  <div class="debug-panel flex gap-4 bg-gray-800 p-2 text-xs text-white">
     <div>🔌 WebSocket: {{ wsStore.isConnected ? '✅' : '❌' }}</div>
     <div>📡 Подписка: {{ isSubscribed ? '✅' : '❌' }}</div>
     <div>💬 Сообщений: {{ messagesCount }}</div>

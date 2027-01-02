@@ -14,9 +14,9 @@
 </template>
 
 <script setup lang="ts">
-import UsersTable from '@/components/layout/UsersTable.vue'
-import InviteBlock from '@/components/layout/InviteBlock.vue'
-import MainHeader from '@/components/layout/MainHeader.vue'
+import UsersTable from '@/components/layout/UsersTable.vue';
+import InviteBlock from '@/components/layout/InviteBlock.vue';
+import MainHeader from '@/components/layout/MainHeader.vue';
 </script>
 
 <style scoped></style>

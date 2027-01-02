@@ -12,18 +12,20 @@
       <div v-if="chat" class="absolute inset-0 z-50" @click.self="close">
         <div class="absolute inset-0 bg-black/20"></div>
         <div
-          class="absolute top-0 left-0 right-0 bg-white dark:bg-gray-800 shadow-lg border-b border-gray-200 dark:border-gray-700"
+          class="absolute top-0 right-0 left-0 border-b border-gray-200 bg-white shadow-lg
+            dark:border-gray-700 dark:bg-gray-800"
           @click.stop
         >
           <div
-            class="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-700"
+            class="flex items-center justify-between border-b border-gray-100 px-4 py-3
+              dark:border-gray-700"
           >
             <span class="text-lg font-semibold text-gray-800 dark:text-white"
               >Действия с чатом</span
             >
             <button
               @click="close"
-              class="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+              class="rounded-full p-1 transition hover:bg-gray-100 dark:hover:bg-gray-700"
               title="Закрыть"
             >
               <svg
@@ -32,7 +34,7 @@
                 viewBox="0 0 24 24"
                 stroke-width="1.5"
                 stroke="currentColor"
-                class="w-7 h-7 text-gray-500 dark:text-gray-400"
+                class="h-7 w-7 text-gray-500 dark:text-gray-400"
               >
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
@@ -41,7 +43,8 @@
           <div class="flex flex-col py-2">
             <!-- Удалить чат -->
             <button
-              class="flex items-center gap-3 px-4 py-3 text-left text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+              class="flex items-center gap-3 px-4 py-3 text-left text-gray-700 transition
+                hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
               @click="openConfirmDelete"
             >
               <span>Удалить чат</span>
@@ -49,7 +52,8 @@
 
             <!-- Очистить историю -->
             <button
-              class="flex items-center gap-3 px-4 py-3 text-left text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+              class="flex items-center gap-3 px-4 py-3 text-left text-gray-700 transition
+                hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
               @click="openConfirmClearHistory"
             >
               <span>Очистить историю</span>
@@ -57,7 +61,8 @@
 
             <!-- Отключить звук -->
             <button
-              class="flex items-center gap-3 px-4 py-3 text-left text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+              class="flex items-center gap-3 px-4 py-3 text-left text-gray-700 transition
+                hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
               @click="handleMute"
             >
               <span>Отключить уведомления</span>
@@ -65,7 +70,8 @@
 
             <!-- Закрепить чат -->
             <button
-              class="flex items-center gap-3 px-4 py-3 text-left text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+              class="flex items-center gap-3 px-4 py-3 text-left text-gray-700 transition
+                hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
               @click="handlePin"
             >
               <span>Закрепить чат</span>
@@ -73,7 +79,8 @@
 
             <!-- Блокировка / разблокировка -->
             <button
-              class="flex items-center gap-3 px-4 py-3 text-left text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+              class="flex items-center gap-3 px-4 py-3 text-left text-gray-700 transition
+                hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
               @click="openConfirmBlockUser"
             >
               <span>{{ isBlocked ? 'Разблокировать' : 'Заблокировать' }}</span>

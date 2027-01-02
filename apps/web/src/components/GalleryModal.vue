@@ -25,10 +25,10 @@
           <!-- Кнопка закрытия -->
           <button
             @click="close"
-            class="text-white hover:text-gray-300 transition p-2"
+            class="p-2 text-white transition hover:text-gray-300"
             title="Закрыть"
           >
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -40,10 +40,10 @@
           <!-- Кнопка скачивания -->
           <button
             @click="downloadCurrentImage"
-            class="text-white hover:text-gray-300 transition p-2"
+            class="p-2 text-white transition hover:text-gray-300"
             title="Скачать"
           >
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -54,7 +54,7 @@
           </button>
         </div>
 
-        <div class="relative w-full h-full flex items-center justify-center overflow-hidden">
+        <div class="relative flex h-full w-full items-center justify-center overflow-hidden">
           <!-- Соседнее изображение (под текущим) – просто fade, без смещения -->
           <div
             v-if="adjacentImage"
@@ -67,7 +67,7 @@
             <img
               :src="adjacentImage.url"
               :alt="adjacentImage.fileName || 'Соседнее'"
-              class="max-w-[90vw] max-h-[85vh] object-contain rounded-lg shadow-2xl"
+              class="max-h-[85vh] max-w-[90vw] rounded-lg object-contain shadow-2xl"
             />
           </div>
 
@@ -86,7 +86,7 @@
               :key="currentIndex"
               :src="galleryStore.images[currentIndex]?.url"
               :alt="galleryStore.images[currentIndex]?.fileName || 'Изображение'"
-              class="max-w-full max-h-full object-contain shadow-2xl"
+              class="max-h-full max-w-full object-contain shadow-2xl"
               draggable="false"
             />
           </div>
@@ -96,9 +96,10 @@
         <button
           v-if="galleryStore.images.length > 1 && !isTouchDevice"
           @click="prev"
-          class="absolute left-4 top-1/2 -translate-y-1/2 z-[101] text-white hover:text-gray-300 transition p-2"
+          class="absolute top-1/2 left-4 z-[101] -translate-y-1/2 p-2 text-white transition
+            hover:text-gray-300"
         >
-          <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="h-10 w-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
@@ -110,9 +111,10 @@
         <button
           v-if="galleryStore.images.length > 1 && !isTouchDevice"
           @click="next"
-          class="absolute right-4 top-1/2 -translate-y-1/2 z-[101] text-white hover:text-gray-300 transition p-2"
+          class="absolute top-1/2 right-4 z-[101] -translate-y-1/2 p-2 text-white transition
+            hover:text-gray-300"
         >
-          <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="h-10 w-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
@@ -124,7 +126,8 @@
 
         <div
           v-if="galleryStore.images.length > 1"
-          class="absolute bottom-10 left-1/2 -translate-x-1/2 z-[101] bg-gray-500/20 text-white px-4 py-1.5 rounded-full text-sm"
+          class="absolute bottom-10 left-1/2 z-[101] -translate-x-1/2 rounded-full bg-gray-500/20
+            px-4 py-1.5 text-sm text-white"
         >
           {{ currentIndex + 1 }} / {{ galleryStore.images.length }}
         </div>

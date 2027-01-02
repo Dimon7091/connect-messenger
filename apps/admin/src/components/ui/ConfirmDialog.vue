@@ -14,34 +14,33 @@
         @click.self="close"
       >
         <div class="absolute inset-0 bg-black/40"></div>
-        <div
-          class="relative bg-white rounded-lg shadow-xl max-w-sm w-full mx-4 p-6"
-          @click.stop
-        >
-          <h3 class="text-lg font-semibold text-gray-900 mb-4">
+        <div class="relative mx-4 w-full max-w-sm rounded-lg bg-white p-6 shadow-xl" @click.stop>
+          <h3 class="mb-4 text-lg font-semibold text-gray-900">
             {{ title }}
           </h3>
-          <p class="text-gray-600 mb-6">
+          <p class="mb-6 text-gray-600">
             {{ description }}
           </p>
           <div class="flex justify-end gap-3">
             <button
               v-if="showCancel"
               @click="close"
-              class="px-4 py-2 border border-gray-200 rounded-md text-gray-700 hover:bg-gray-100 transition"
+              class="rounded-md border border-gray-200 px-4 py-2 text-gray-700 transition
+                hover:bg-gray-100"
             >
               {{ cancelText }}
             </button>
             <button
               @click="confirm"
-              class="px-4 py-2 rounded-md text-white transition flex items-center gap-2 justify-center min-w-[100px]"
+              class="flex min-w-[100px] items-center justify-center gap-2 rounded-md px-4 py-2
+                text-white transition"
               :class="confirmButtonClass"
               :disabled="loading"
             >
               <!-- Спиннер -->
               <svg
                 v-if="loading"
-                class="animate-spin h-5 w-5 text-white"
+                class="h-5 w-5 animate-spin text-white"
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
                 viewBox="0 0 24 24"

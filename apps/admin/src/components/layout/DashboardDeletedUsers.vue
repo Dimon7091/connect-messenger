@@ -1,9 +1,9 @@
 <template>
-  <section class="flex flex-col shadow-lg p-3 rounded-xl border border-[#8295ff]/35">
+  <section class="flex flex-col rounded-xl border border-[#8295ff]/35 p-3 shadow-lg">
     <div class="flex items-center gap-2">
       <!-- Иконка корзины -->
       <svg
-        class="w-6 h-6 text-red-500 shrink-0"
+        class="h-6 w-6 shrink-0 text-red-500"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -19,13 +19,10 @@
       <h3 class="text-lg font-semibold text-gray-800">Удалённых пользователей</h3>
     </div>
 
-    <div class="flex justify-center mt-2">
+    <div class="mt-2 flex justify-center">
       <!-- Скелетон при загрузке -->
-      <div
-        v-if="statisticsStore.isLoading"
-        class="h-8 w-16 bg-gray-200 rounded-md animate-pulse"
-      />
-      <span v-else-if="statisticsStore.error" class="text-sm text-red-500 text-center pt-2">
+      <div v-if="statisticsStore.isLoading" class="h-8 w-16 animate-pulse rounded-md bg-gray-200" />
+      <span v-else-if="statisticsStore.error" class="pt-2 text-center text-sm text-red-500">
         {{ statisticsStore.error }}
       </span>
       <span v-else class="text-2xl font-bold text-red-500 tabular-nums">
@@ -36,16 +33,16 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue'
-import { useStatisticsStore } from '@/stores/usersStatisticStore'
+import { onMounted } from 'vue';
+import { useStatisticsStore } from '@/stores/usersStatisticStore';
 
-const statisticsStore = useStatisticsStore()
+const statisticsStore = useStatisticsStore();
 
 // Загружаем статистику при загрузке приложения
 onMounted(() => {
-  const token = localStorage.getItem('token')
+  const token = localStorage.getItem('token');
   if (token) {
-    statisticsStore.init()
+    statisticsStore.init();
   }
-})
+});
 </script>

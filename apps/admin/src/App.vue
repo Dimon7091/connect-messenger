@@ -1,6 +1,6 @@
 <template>
   <div id="app" class="w-full">
-    <main class="w-7xl mx-auto">
+    <main class="mx-auto w-7xl">
       <router-view />
     </main>
     <ToastContainer />

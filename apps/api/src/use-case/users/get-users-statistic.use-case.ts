@@ -8,15 +8,14 @@ export function createGetUsersStatisticUseCase(deps: {
 }) {
   return {
     async execute(): Promise<UsersStatisticResponse> {
-      const total = await deps.userService.countAllUsers();
+      const dbStats = await deps.userService.getStats();
       const online = await deps.presenceService.getOnlineUsersCount();
-      const deleted = await deps.userService.countDeletedUsers();
-      const active = total - deleted;
+
       const result: UsersStatisticResponse = {
-        totalUsers: total,
-        activeUsers: active,
+        totalUsers: dbStats.totalUsers,
+        activeUsers: dbStats.activeUsers,
+        deletedUsers: dbStats.deletedUsers,
         onlineUsers: online,
-        deletedUsers: deleted,
       };
       return result;
     },

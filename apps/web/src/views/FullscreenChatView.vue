@@ -1,5 +1,5 @@
 <template>
-  <div class="chat-view h-[100dvh] flex flex-col overflow-hidden">
+  <div class="chat-view flex h-[100dvh] flex-col overflow-hidden">
     <!-- Панель действий (выделение, ответить, удалить) -->
     <SelectionActionBar
       :selectedCount="selectedCount"
@@ -30,7 +30,7 @@
     </ChatHeader>
 
     <div v-if="isLoadingHistory" class="flex justify-center py-4">
-      <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
+      <div class="h-6 w-6 animate-spin rounded-full border-b-2 border-blue-500"></div>
     </div>
 
     <ChatMessageList
@@ -48,12 +48,12 @@
     <!-- Блок-заглушка, если ввод запрещён -->
     <div
       v-if="isInputDisabled"
-      class="p-4 bg-gray-100 dark:bg-gray-900 text-center transition-all duration-200"
+      class="bg-gray-100 p-4 text-center transition-all duration-200 dark:bg-gray-900"
     >
       <div class="flex items-center justify-center gap-1 text-red-600 dark:text-red-300">
         <span v-if="!isUserInBlacklist">
           <svg
-            class="w-10 h-10 flex-shrink-0"
+            class="h-10 w-10 flex-shrink-0"
             fill="currentColor"
             viewBox="0 0 20 20"
             xmlns="http://www.w3.org/2000/svg"
@@ -65,7 +65,7 @@
             />
           </svg>
         </span>
-        <div class="w-full flex flex-col gap-2">
+        <div class="flex w-full flex-col gap-2">
           <span class="font-medium">
             <span v-if="isCurrentUserDeleted">
               Ваш аккаунт удалён. Отправка сообщений недоступна.
@@ -79,7 +79,8 @@
           <button
             v-if="isUserInBlacklist && !isCurrentUserDeleted && !isCompanionDeleted"
             @click="openConfirmBlockUser"
-            class="w-full py-2 bg-green-500 hover:bg-green-600 text-white rounded-full text-sm transition dark:bg-green-600"
+            class="w-full rounded-full bg-green-500 py-2 text-sm text-white transition
+              hover:bg-green-600 dark:bg-green-600"
             :disabled="unblocking"
           >
             <span v-if="unblocking">Разблокировка...</span>
@@ -100,8 +101,8 @@
 
     <!-- Плавающая кнопка (скролл вниз) -->
     <Teleport to="body">
-      <div class="fixed bottom-0 left-0 right-0 pointer-events-none flex justify-center">
-        <div class="w-full max-w-5xl mx-auto pointer-events-auto relative h-0">
+      <div class="pointer-events-none fixed right-0 bottom-0 left-0 flex justify-center">
+        <div class="pointer-events-auto relative mx-auto h-0 w-full max-w-5xl">
           <Transition
             enter-active-class="transition duration-500 transform"
             enter-from-class="opacity-0 translate-y-10"
@@ -113,10 +114,12 @@
             <button
               v-if="showFloatingButton"
               @click="onFloatingButtonClick"
-              class="absolute bottom-24 right-4 md:right-8 z-50 bg-white text-gray-500 rounded-full shadow-lg flex items-center justify-center w-12 h-12 transition-all dark:bg-gray-700"
+              class="absolute right-4 bottom-24 z-50 flex h-12 w-12 items-center justify-center
+                rounded-full bg-white text-gray-500 shadow-lg transition-all md:right-8
+                dark:bg-gray-700"
             >
               <svg
-                class="w-6 h-6 text-gray-500"
+                class="h-6 w-6 text-gray-500"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -130,7 +133,8 @@
               </svg>
               <span
                 v-if="unreadMessagesCount > 0"
-                class="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full min-w-6 h-6 flex items-center justify-center px-1.5"
+                class="absolute -top-1 -right-1 flex h-6 min-w-6 items-center justify-center
+                  rounded-full bg-red-500 px-1.5 text-xs font-bold text-white"
               >
                 {{ unreadMessagesCount > 99 ? '99+' : unreadMessagesCount }}
               </span>
@@ -216,13 +220,11 @@ const resolveCompanionId = (): string => {
   if (!chat || !me) return '';
 
   // Participants (с поддержкой разных имён полей и форматов)
-  const list: string[] | undefined =
-    chat.participants
+  const list: string[] | undefined = chat.participants;
 
   if (Array.isArray(list)) {
     for (const p of list) {
-      const pid =
-        p == null ? null : p;
+      const pid = p == null ? null : p;
       if (pid == null) continue;
       if (String(pid) !== String(me)) return String(pid);
     }
@@ -332,7 +334,7 @@ const formattedLastSeen = computed(() => {
 });
 
 const statusDisplayText = computed(() => {
-  if (!formattedLastSeen.value) return 'был(а) давно'
+  if (!formattedLastSeen.value) return 'был(а) давно';
   if (isCompanionTyping.value) return 'печатает';
   if (companionStatus.value === 'ONLINE') return 'онлайн';
   if (formattedLastSeen.value) return formattedLastSeen.value;
@@ -505,7 +507,10 @@ const sendMessage = async (text: string, replyToId?: string, attachments?: Attac
 
     messageStore.addMessage(chat.id, tempMessage);
     wsStore.sendMessage(chat.id, companionId.value, tempMessage, isFirst, replyToId);
-    chatStore.updateChatLocally(chat.id, {lastMessage: tempMessage.text, lastMessageAt: tempMessage.createdAt })
+    chatStore.updateChatLocally(chat.id, {
+      lastMessage: tempMessage.text,
+      lastMessageAt: tempMessage.createdAt,
+    });
 
     if (replyToId) messageStore.clearReplyingToMessage();
 
@@ -519,7 +524,8 @@ const sendMessage = async (text: string, replyToId?: string, attachments?: Attac
 };
 
 const onTyping = (isTyping: boolean) => {
-  if (currentChat.value && companionId.value) wsStore.sendTyping(currentChat.value.id, companionId.value, isTyping);
+  if (currentChat.value && companionId.value)
+    wsStore.sendTyping(currentChat.value.id, companionId.value, isTyping);
 };
 
 // ==================== Разблокировка ====================
