@@ -346,61 +346,81 @@ export default fp(
 
           const token = rawAuth.startsWith('Bearer ') ? rawAuth.slice(7).trim() : rawAuth;
 
+          // 1. Валидация JWT-токена
+          let userId: string;
           try {
             const decoded = app.jwt.verify(token) as { sub?: unknown };
             if (!decoded || typeof decoded.sub !== 'string' || decoded.sub.length === 0) {
               throw new Error('Invalid sub claim');
             }
-
-            session = {
-              socket,
-              userId: decoded.sub,
-              subscriptions: new Map(),
-              sendSockJs,
-            };
-            sessions.add(session);
-            onConnectListener?.(session.userId, session);
-
-            // ----- negotiate heart-beat -----
-            const hb = getHeader(frame.headers, 'heart-beat');
-            let sendInterval = 0;
-            if (hb) {
-              const [cxS = '0', cyS = '0'] = hb.split(',');
-              const cx = parseInt(cxS, 10) || 0;
-              const cy = parseInt(cyS, 10) || 0;
-
-              if (cy > 0 && STOMP_HB_SEND_MS > 0) {
-                // Клиент готов принимать (cy); наш интервал отправки = max(sv_send, cy)
-                sendInterval = Math.max(STOMP_HB_SEND_MS, cy);
-              }
-
-              if (cx > 0 && STOMP_HB_RECV_MS > 0) {
-                // Клиент будет слать (cx); ждём max(sv_recv, cx) с запасом x2
-                recvTimeoutMs = Math.max(STOMP_HB_RECV_MS, cx) * 2;
-              }
-            }
-
-            sendSockJs(
-              buildFrame('CONNECTED', {
-                version: '1.2',
-                'heart-beat': `${STOMP_HB_SEND_MS},${STOMP_HB_RECV_MS}`,
-                session: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
-              })
-            );
-
-            if (sendInterval > 0) {
-              stompHeartbeat = setInterval(() => {
-                if (socket.readyState === 1) sendSockJs('\n');
-              }, sendInterval);
-            }
-            if (recvTimeoutMs > 0) resetInactivity(recvTimeoutMs);
-
-            app.log.info({ userId: session.userId }, 'STOMP: connected');
+            userId = decoded.sub;
           } catch (err) {
             app.log.warn({ err }, 'STOMP: invalid token');
             sendSockJs(buildFrame('ERROR', { message: 'Invalid token' }));
             closeSoon();
+            return;
           }
+
+          // 2. Проверка бана (из кэша / БД)
+          try {
+            const isBanned = await app.userService.isUserBanned(userId);
+            if (isBanned) {
+              sendSockJs(buildFrame('ERROR', { message: 'Account is banned' }));
+              closeSoon();
+              return;
+            }
+          } catch (err) {
+            app.log.error({ err, userId }, 'STOMP: failed to check ban status');
+            sendSockJs(buildFrame('ERROR', { message: 'Internal server error' }));
+            closeSoon();
+            return;
+          }
+
+          // 3. Регистрация активной сессии
+          session = {
+            socket,
+            userId,
+            subscriptions: new Map(),
+            sendSockJs,
+          };
+          sessions.add(session);
+          onConnectListener?.(session.userId, session);
+
+          // ----- negotiate heart-beat -----
+          const hb = getHeader(frame.headers, 'heart-beat');
+          let sendInterval = 0;
+          if (hb) {
+            const [cxS = '0', cyS = '0'] = hb.split(',');
+            const cx = parseInt(cxS, 10) || 0;
+            const cy = parseInt(cyS, 10) || 0;
+
+            if (cy > 0 && STOMP_HB_SEND_MS > 0) {
+              // Клиент готов принимать (cy); наш интервал отправки = max(sv_send, cy)
+              sendInterval = Math.max(STOMP_HB_SEND_MS, cy);
+            }
+
+            if (cx > 0 && STOMP_HB_RECV_MS > 0) {
+              // Клиент будет слать (cx); ждём max(sv_recv, cx) с запасом x2
+              recvTimeoutMs = Math.max(STOMP_HB_RECV_MS, cx) * 2;
+            }
+          }
+
+          sendSockJs(
+            buildFrame('CONNECTED', {
+              version: '1.2',
+              'heart-beat': `${STOMP_HB_SEND_MS},${STOMP_HB_RECV_MS}`,
+              session: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+            })
+          );
+
+          if (sendInterval > 0) {
+            stompHeartbeat = setInterval(() => {
+              if (socket.readyState === 1) sendSockJs('\n');
+            }, sendInterval);
+          }
+          if (recvTimeoutMs > 0) resetInactivity(recvTimeoutMs);
+
+          app.log.info({ userId: session.userId }, 'STOMP: connected');
           return;
         }
 
@@ -462,6 +482,13 @@ export default fp(
 
         // ---------- SEND ----------
         if (frame.command === 'SEND') {
+          // Блокируем любые исходящие команды от забаненного пользователя и разрываем сессию
+          if (await app.userService.isUserBanned(session.userId)) {
+            sendSockJs(buildFrame('ERROR', { message: 'Account is banned' }));
+            closeSoon();
+            return;
+          }
+
           const dest = getHeader(frame.headers, 'destination') ?? '';
           if (!dest.startsWith('/app/')) {
             sendSockJs(

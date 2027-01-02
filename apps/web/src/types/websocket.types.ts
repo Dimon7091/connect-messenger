@@ -132,5 +132,5 @@ export interface ErrorPayload {
 }
 
 export interface ConnectionPayload {
-  status: 'connected' | 'disconnected' | 'failed';
+  status: 'connected' | 'disconnected' | 'banned' | 'failed';
 }

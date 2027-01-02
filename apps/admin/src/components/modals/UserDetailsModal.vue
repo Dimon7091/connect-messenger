@@ -71,17 +71,17 @@
               <span
                 :class="[
                   'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold',
-                  getStatusColor(user.status),
+                  getStatusColor(user.isOnline),
                 ]"
               >
                 <span
                   :class="[
                     'w-1.5 h-1.5 rounded-full',
-                    getStatusDotColor(user.status),
-                    user.status === 'ONLINE' ? 'animate-pulse' : '',
+                    getStatusDotColor(user.isOnline),
+                    user.isOnline === true ? 'animate-pulse' : '',
                   ]"
                 ></span>
-                {{ user.status?.toLowerCase() || 'неизвестно' }}
+                {{ user.isOnline ? 'online' : 'offline' }}
               </span>
             </p>
           </div>
@@ -95,7 +95,7 @@
           </div>
           <div>
             <p class="text-xs text-gray-400 uppercase font-bold">Последний визит</p>
-            <p class="text-gray-800 text-sm">{{ formatDate(user.lastSeen) }}</p>
+            <p class="text-gray-800 text-sm">{{ formatDate(user.lastSeenAt) }}</p>
           </div>
 
           <div v-if="user.isBanned !== undefined" class="col-span-2">
@@ -292,12 +292,12 @@ const avatarGradientClass = (userId: string) => {
   return getAvatarGradient(userId)
 }
 
-const getStatusColor = (status: string) => {
-  return status === 'ONLINE' ? 'bg-green-400 text-gray-900' : 'bg-gray-200 text-gray-600'
+const getStatusColor = (isOnline: boolean) => {
+  return isOnline === true ? 'bg-green-400 text-gray-900' : 'bg-gray-200 text-gray-600'
 }
 
-const getStatusDotColor = (status: string) => {
-  return status === 'ONLINE' ? 'bg-green-800' : 'bg-gray-500'
+const getStatusDotColor = (isOnline: boolean) => {
+  return isOnline === true ? 'bg-green-800' : 'bg-gray-500'
 }
 
 const isDeleted = computed(() => !!props.user?.isDeleted)

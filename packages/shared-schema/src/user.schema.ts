@@ -78,18 +78,24 @@ export const UserBaseResponseSchema = z.object({
 export const UserPrivateResponseSchema = UserBaseResponseSchema.extend({
   role: z.string(),
   createdAt: z.coerce.date(),
+  isBanned: z.boolean(),
   blackListIds: z.array(z.string()),
 });
 
 export const UserAdminResponseSchema = UserBaseResponseSchema.extend({
   role: z.string(),
-  lastSeen: z.coerce.date(),
-  status: z.string(),
+  lastSeenAt: z.iso.datetime(),
+  isOnline: z.boolean(),
+  isBanned: z.boolean(),
   createdAt: z.coerce.date(),
 });
 
 export const UserBlockedResponseSchema = z.object({
   blockedUserId: z.string(),
+});
+
+export const UserBanRequestSchema = z.object({
+  isBanned: z.boolean(),
 });
 
 export const UserUnblockResponseSchema = z.object({

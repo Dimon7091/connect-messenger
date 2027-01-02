@@ -6,6 +6,7 @@ export enum ErrorCode {
   CONFLICT = 'CONFLICT',
   INVALID_INVITATION = 'INVALID_INVITATION',
   BAD_REQUEST = 'BAD_REQUEST',
+  ACCOUNT_BANNED = 'ACCOUNT_BANNED',
 }
 
 export class AppError extends Error {
@@ -53,6 +54,12 @@ export class ForbiddenError extends AppError {
 export class InvitationError extends AppError {
   constructor(message = 'Forbidden') {
     super(message, 403, ErrorCode.INVALID_INVITATION);
+  }
+}
+
+export class AccountBanned extends AppError {
+  constructor(message = 'Account is banned') {
+    super(message, 403, ErrorCode.ACCOUNT_BANNED);
   }
 }
 

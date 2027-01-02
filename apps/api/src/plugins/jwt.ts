@@ -1,7 +1,7 @@
 import fp from 'fastify-plugin';
 import fjwt from '@fastify/jwt';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { UnauthorizedError, ForbiddenError } from '../lib/errors.js';
+import { UnauthorizedError, ForbiddenError, AccountBanned } from '../lib/errors.js';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -32,6 +32,12 @@ export default fp(
         const name = (err as Error).name;
         if (name === 'TokenExpiredError') throw new UnauthorizedError('Token expired');
         throw new UnauthorizedError('Invalid or missing token');
+      }
+
+      // Централизованная проверка бана из кэша userService (0 мс)
+      const isBanned = await app.userService.isUserBanned(request.user.sub);
+      if (isBanned) {
+        throw new AccountBanned();
       }
     });
 

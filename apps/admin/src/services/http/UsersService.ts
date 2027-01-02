@@ -31,8 +31,8 @@ class UsersService {
   }
 
   /** Блокировка / разблокировка пользователя */
-  async setUserBlock(userId: string, isBanned: boolean): Promise<UserAdminResponse> {
-    return httpClient.patch<UserAdminResponse>(`/v1/admin/users/${userId}/block`, { isBanned });
+  async banUser(userId: string, isBanned: boolean): Promise<UserAdminResponse> {
+    return httpClient.patch<UserAdminResponse>(`/v1/users/${userId}/ban`, { isBanned });
   }
 
   /** Мягкое удаление пользователя */

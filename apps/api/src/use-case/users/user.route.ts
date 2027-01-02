@@ -1,6 +1,7 @@
 import type { FastifyPluginAsync } from 'fastify';
 import {
   UpdateUserSchema,
+  UserBanRequestSchema,
   UserBaseResponseSchema,
   UserBlockedResponseSchema,
   UserIdParamsSchema,
@@ -27,6 +28,7 @@ import { createGetBlackListUseCase } from './get-black-list.use-case.js';
 import { createDrizzleTransactionRunner } from '../../infra/transaction-runner.js';
 import { createUnblockUserUseCase } from './unblock-user.use-case.js';
 import { createUpdateUserUseCase } from './update-user.use-case.js';
+import { createSetUserBanStatusUseCase } from './set-user-ban-status.use-case.js';
 
 export const userRoutes: FastifyPluginAsync = async app => {
   // Инициализируем нужные Use Cases, передавая зависимости из Fastify
@@ -62,6 +64,15 @@ export const userRoutes: FastifyPluginAsync = async app => {
       }),
     }),
   });
+  const setUserBanStatusUseCase = createSetUserBanStatusUseCase({
+    tx: createDrizzleTransactionRunner({
+      db: app.db,
+      scope: tx => ({
+        userService: app.userService.withExecutor(tx),
+      }),
+    }),
+    presenceService: app.presenceService,
+  });
 
   // Защищенные маршруты
   await app.register(async protectedRoute => {
@@ -83,6 +94,26 @@ export const userRoutes: FastifyPluginAsync = async app => {
       async (request, reply) => {
         const { id: userId } = request.params;
         const response = await deleteUserByAdminUseCase.execute(userId);
+        return reply.code(200).send(response);
+      }
+    );
+
+    // Забанить пользователя admin эндпоинт
+    typedRoute.patch(
+      '/:id/ban',
+      {
+        preHandler: app.requireAdmin,
+        schema: {
+          params: UserIdParamsSchema,
+          body: UserBanRequestSchema,
+        },
+      },
+      async (request, reply) => {
+        const userId = request.user.sub;
+        const targetUserId = request.params.id;
+        const isBanned = request.body.isBanned;
+        const response = await setUserBanStatusUseCase.execute(userId, targetUserId, isBanned);
+
         return reply.code(200).send(response);
       }
     );

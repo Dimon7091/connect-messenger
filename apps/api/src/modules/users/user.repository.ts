@@ -41,6 +41,10 @@ export interface UserRepository {
   updateLastSeenAt(id: string, lastSeenAt: Date): Promise<void>;
   getLastSeenAt(id: string): Promise<Date | null>;
 
+  // Бан функции
+  getIsBannedById(id: string): Promise<boolean>;
+  updateBanStatus(id: string, value: boolean): Promise<void>;
+
   // Пагинация
   findPaginated(query: UsersOffsetPaginationQuery): Promise<PaginatedResponse<PublicUser>>;
 }
@@ -199,7 +203,20 @@ export function createUserRepository(getDb: () => DbOrTx): UserRepository {
       return row?.lastSeenAt ?? null;
     },
 
-    // MARK: Пагинация
+    // MARK: - Бан функции
+    async getIsBannedById(id): Promise<boolean> {
+      const [row] = await getDb()
+        .select({ isBanned: usersTable.isBanned })
+        .from(usersTable)
+        .where(eq(usersTable.id, id));
+      return row?.isBanned ?? false;
+    },
+
+    async updateBanStatus(id, value) {
+      await getDb().update(usersTable).set({ isBanned: value }).where(eq(usersTable.id, id));
+    },
+
+    // MARK: - Пагинация
     async findPaginated(query) {
       const { limit, offset } = getPaginationParams(query);
       const orderBy = buildOrderBy(USER_SORT_COLUMNS, query.sortBy, query.sortOrder, usersTable.id);

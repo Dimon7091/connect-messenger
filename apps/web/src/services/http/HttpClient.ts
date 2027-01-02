@@ -139,10 +139,7 @@ class HttpClient {
       if (!response.ok) {
         // Пытаемся извлечь сообщение об ошибке из ответа сервера
         // Поддерживаем разные форматы ошибок: { error: '...' } или { message: '...' }
-        if (
-          rawData.errorCode === 'AUTH_ACCOUNT_BANNED' ||
-          rawData.action === 'LOGOUT_AND_REDIRECT'
-        ) {
+        if (rawData.code === 'ACCOUNT_BANNED') {
           localStorage.removeItem('token');
           // Если мы уже на странице логина, не перенаправляем снова
           if (window.location.pathname !== '/login') {

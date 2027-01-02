@@ -12,6 +12,12 @@ type DbOrTx = Parameters<UserRepository['withExecutor']>[0];
 
 export interface UserService {
   withExecutor(executor: DbOrTx): UserService;
+
+  // Методы бан сервиса
+  isUserBanned(userId: string): Promise<boolean>;
+  banUser(userId: string): Promise<void>;
+  unbanUser(userId: string): Promise<void>;
+  clearBanCache(): void;
   // Методы
   create(user: NewUser, role?: UserRole): Promise<PublicUser>;
   update(id: string, dto: UpdateUserDto): Promise<PublicUser>;
@@ -32,10 +38,58 @@ export interface UserService {
   getLastSeenAt(id: string): Promise<Date | null>;
 }
 
-export function createUserService(repo: UserRepository): UserService {
+export function createUserService(
+  repo: UserRepository,
+  sharedBanCache?: Map<string, boolean>
+): UserService {
+  const MAX_BAN_CACHE_SIZE = 1_000;
+  // Передаём sharedBanCache при withExecutor, чтобы кэш был единым
+  const banCache = sharedBanCache ?? new Map<string, boolean>();
+
+  function setBanCache(userId: string, isBanned: boolean): void {
+    if (banCache.has(userId)) {
+      banCache.delete(userId);
+    } else if (banCache.size >= MAX_BAN_CACHE_SIZE) {
+      const oldestKey = banCache.keys().next().value;
+      if (oldestKey !== undefined) {
+        banCache.delete(oldestKey);
+      }
+    }
+    banCache.set(userId, isBanned);
+  }
+
   return {
     withExecutor(executor) {
-      return createUserService(repo.withExecutor(executor));
+      return createUserService(repo.withExecutor(executor), banCache);
+    },
+
+    // Быстрая проверка для JWT-мидлвары и STOMP (0 запросов в БД при попадании в кэш)
+    async isUserBanned(userId: string): Promise<boolean> {
+      const cached = banCache.get(userId);
+      if (cached !== undefined) {
+        // Обновляем позицию для LRU
+        banCache.delete(userId);
+        banCache.set(userId, cached);
+        return cached;
+      }
+
+      const isBanned = await repo.getIsBannedById(userId);
+      setBanCache(userId, isBanned);
+      return isBanned;
+    },
+
+    async banUser(userId: string): Promise<void> {
+      await repo.updateBanStatus(userId, true);
+      setBanCache(userId, true);
+    },
+
+    async unbanUser(userId: string): Promise<void> {
+      await repo.updateBanStatus(userId, false);
+      setBanCache(userId, false);
+    },
+
+    clearBanCache(): void {
+      banCache.clear();
     },
 
     async create(user: NewUser) {

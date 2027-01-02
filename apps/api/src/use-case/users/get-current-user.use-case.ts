@@ -1,11 +1,6 @@
 import type { PublicUser } from '@messenger/database';
 import type { UserService } from '../../modules/users/index.js';
-import type {
-  PaginatedResponse,
-  UserAdminResponse,
-  UserPrivateResponse,
-  UsersOffsetPaginationQuery,
-} from '@messenger/shared-schema';
+import type { UserPrivateResponse } from '@messenger/shared-schema';
 import type { UserBlockService } from '../../modules/user-blocks/user-block.service.js';
 
 export interface GetUserUseCase {

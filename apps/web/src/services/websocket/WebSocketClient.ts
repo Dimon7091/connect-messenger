@@ -75,9 +75,23 @@ export class StompWebSocketClient {
       },
 
       onStompError: (frame: IFrame) => {
-        console.error('❌ STOMP: Error', frame);
+        const errorMessage = frame.headers['message'] ?? 'Unknown error';
+        console.error('❌ STOMP: Error', errorMessage, frame);
+
+        if (errorMessage === 'Account is banned') {
+          this.isManualDisconnect = true;
+          this.client?.deactivate();
+          this.dispatch('connection', { status: 'banned' });
+          return;
+        }
+
+        if (errorMessage === 'Invalid token') {
+          this.isManualDisconnect = true;
+          this.client?.deactivate();
+        }
+
         this.dispatch('error', {
-          message: frame.headers['message'] ?? 'Unknown error',
+          message: errorMessage,
           body: frame.body,
         });
       },

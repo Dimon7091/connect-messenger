@@ -93,9 +93,9 @@ export const useUsersStore = defineStore('users', () => {
    * Блокировка / разблокировка пользователя.
    * При ошибке (в т.ч. сетевой) — ошибка пробрасывается в компонент.
    */
-  const setUserBlock = async (userId: string, isBanned: boolean): Promise<UserAdminResponse> => {
+  const banUser = async (userId: string, isBanned: boolean): Promise<UserAdminResponse> => {
     try {
-      const updatedUser = await usersService.setUserBlock(userId, isBanned);
+      const updatedUser = await usersService.banUser(userId, isBanned);
 
       const index = users.value.findIndex(u => u.id === updatedUser.id);
       if (index !== -1) {
@@ -232,12 +232,12 @@ export const useUsersStore = defineStore('users', () => {
     return firstName || lastName || 'Без имени';
   };
 
-  const getStatusColor = (status: string) => {
-    return status === 'ONLINE' ? 'bg-green-400 text-gray-900' : 'bg-gray-200 text-gray-600';
+  const getStatusColor = (isOnline: boolean) => {
+    return isOnline === true ? 'bg-green-400 text-gray-900' : 'bg-gray-200 text-gray-600';
   };
 
-  const getStatusDotColor = (status: string) => {
-    return status === 'ONLINE' ? 'bg-green-800' : 'bg-gray-500';
+  const getStatusDotColor = (isOnline: boolean) => {
+    return isOnline === true ? 'bg-green-800' : 'bg-gray-500';
   };
 
   const getAvatarColor = (name: string) => {
@@ -271,7 +271,7 @@ export const useUsersStore = defineStore('users', () => {
     sortOrder,
 
     // Actions
-    setUserBlock,
+    banUser,
     deleteUser,
     fetchUsers,
     setPage,

@@ -321,23 +321,23 @@
                 <span
                   :class="[
                     'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold',
-                    usersStore.getStatusColor(user.status),
+                    usersStore.getStatusColor(user.isOnline),
                   ]"
                 >
                   <span
                     :class="[
                       'w-1.5 h-1.5 rounded-full',
-                      usersStore.getStatusDotColor(user.status),
-                      user.status === 'ONLINE' ? 'animate-pulse' : '',
+                      usersStore.getStatusDotColor(user.isOnline),
+                      user.isOnline === true ? 'animate-pulse' : '',
                     ]"
                   ></span>
-                  {{ user.status.toLowerCase() }}
+                  {{ user.isOnline ? 'online' : 'offline'}}
                 </span>
               </td>
 
               <!-- последний визит -->
               <td class="px-3 py-2 border-r border-gray-100 text-gray-600 text-sm">
-                {{ formatDate(user.lastSeen?.toString()) }}
+                {{ formatDate(user.lastSeenAt) }}
               </td>
 
               <!-- регистрация -->
@@ -439,7 +439,7 @@
     :user="selectedUser"
     @close="closeModal"
     @update-user="handleUpdateUser"
-    :toggle-block="usersStore.setUserBlock"
+    :toggle-block="usersStore.banUser"
     :delete-user="usersStore.deleteUser"
   />
 </template>

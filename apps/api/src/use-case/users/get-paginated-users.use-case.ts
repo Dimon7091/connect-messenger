@@ -17,8 +17,8 @@ export function createGetPaginatedUsersUseCase(deps: { userService: UserService 
   function toAdminResponse(user: PublicUser): UserAdminResponse {
     return {
       ...user,
-      lastSeen: user.createdAt,
-      status: 'OFFLINE',
+      lastSeenAt: user.createdAt.toISOString(),
+      isOnline: false,
     };
   }
 

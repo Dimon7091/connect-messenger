@@ -9,7 +9,7 @@ export function createDeleteUserByAdminUseCase(deps: { userService: UserService 
   function toAdminResponse(user: PublicUser): UserAdminResponse {
     return {
       ...user,
-      lastSeen: user.createdAt,
+      lastSeenAt: user.createdAt.toISOString(),
       status: 'OFFLINE',
     };
   }

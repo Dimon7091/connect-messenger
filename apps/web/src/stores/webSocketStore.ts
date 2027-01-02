@@ -28,6 +28,7 @@ import type {
   TypingResponse,
   UserPresenceResponse,
 } from '@messenger/shared-schema';
+import router from '@/router';
 
 export const useWebSocketStore = defineStore('websocket', () => {
   // === State ===
@@ -245,6 +246,15 @@ export const useWebSocketStore = defineStore('websocket', () => {
     // Подписка на статус соединения
     wsClient.on('connection', (payload: unknown) => {
       const data = payload as ConnectionPayload;
+
+      // Если сервер отклонил подключение из-за бана
+      if (data.status === 'banned') {
+        isConnected.value = false;
+        userStore.logout();
+        window.location.href = `/login?error=${'Аккаунт заблокирован'}`;
+        return;
+      }
+
       isConnected.value = data.status === 'connected';
       console.log(`WebSocket connection status: ${data.status}`);
 

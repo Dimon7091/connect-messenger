@@ -1,7 +1,13 @@
 import type { AuthRequestDto, AuthResponse, CreateUserDto } from '@messenger/shared-schema';
 import type { UserService } from '../../modules/users/index.js';
 import type { NewUser, PublicUser } from '@messenger/database';
-import { ConflictError, InvalidCredentialsError, NotFoundError } from '../../lib/errors.js';
+import {
+  AccountBanned,
+  ConflictError,
+  ForbiddenError,
+  InvalidCredentialsError,
+  NotFoundError,
+} from '../../lib/errors.js';
 import type { InviteService } from '../../modules/invites/index.js';
 import type { TransactionRunner } from '../../infra/transaction-runner.js';
 
@@ -40,6 +46,11 @@ export function createLoginUseCase(deps: {
       const isPasswordValid = deps.hashService.compare(dto.password, rowUser.passwordHash);
       if (!isPasswordValid) {
         throw new InvalidCredentialsError('Invalid username or password');
+      }
+
+      // Проверяем бан
+      if (rowUser.isBanned) {
+        throw new AccountBanned();
       }
 
       const jwtToken = deps.jwtTokenService.generate({
